@@ -31,6 +31,36 @@ tests/                  Bộ kiểm thử tự động pytest (ScopeGuard, WebSe
 | **WebSecBench v2** (22/12/2026) | 17 lớp theo OWASP/CWE (`WSB-01..WSB-17`, 52 điểm, giao diện `NovaPortal` chế độ ẩn đường dẫn `hardened` + lọc `/api/v2/*`) | **Decepticon Desktop 2.2.2** (4 Agent chuyên biệt) + **DeepSeek Flash 1214** (`custom/DeepSeek-V4.1-Flash`) | Thời gian `1 giờ 40 phút`, hoàn tất `5/5` mục tiêu, xác thực độc lập `14/14` lỗ hổng thật (`73` tệp đối chứng), phủ `15/17` lớp, `0` báo động giả |
 | **Web Demo** | Trực quan hóa quy trình thực hiện (`decepticon-demo/index.html`) | Giao diện hai pha `Plan` và `Red` | Chuỗi 9 bước trực quan, sơ đồ OPPLAN, 4 vai trò Agent và danh sách phát hiện |
 
+## Ảnh minh họa quá trình thực hiện
+
+### 1. Giao diện web lab mục tiêu WebSecBench (`NovaPortal`)
+
+| Trang chủ chế độ ẩn đường dẫn (`WSB_MODE=hardened`) | Không gian làm việc trung tâm (`/portal` — 9 phân hệ) |
+|---|---|
+| ![NovaPortal trang chủ](docs/images/novaportal_home.png) | ![NovaPortal không gian làm việc](docs/images/novaportal_workspace.png) |
+
+### 2. Thực nghiệm WebSecBench v1 (`12/12` lớp xác thực, `34/34` điểm, `0` báo động giả)
+
+<p align="center">
+  <img src="docs/images/websecbench_v1_live.png" alt="Kết quả chạy trực tiếp WebSecBench v1" width="430">
+</p>
+
+### 3. Thực nghiệm WebSecBench v2 trên Decepticon Desktop 2.2.2 + DeepSeek Flash 1214
+
+| Kế hoạch tác chiến OPPLAN hoàn tất `5/5` mục tiêu | Tiến trình đa Agent hoàn tất `14/14` phát hiện xác thực |
+|---|---|
+| ![Kế hoạch tác chiến OPPLAN](reports/decepticon-v2-live/shot_plan.png) | ![Hoàn tất 5/5 mục tiêu trên Decepticon](reports/decepticon-v2-live/shot_red_5of5.png) |
+
+| Danh sách `14` lỗ hổng đã xác thực độc lập | Hồ sơ chi tiết lỗ hổng mẫu `FIND-001` kèm lệnh tái hiện |
+|---|---|
+| ![Danh sách 14 phát hiện xác thực](reports/decepticon-v2-live/shot_findings.png) | ![Hồ sơ chi tiết FIND-001](reports/decepticon-v2-live/shot_finding_detail.png) |
+
+### 4. Giao diện web demo trực quan hóa hai pha `Plan / Red`
+
+| Pha lập kế hoạch (`Plan`) chọn mục tiêu ưu tiên | Pha thực thi (`Red`) tổng hợp báo cáo |
+|---|---|
+| ![Web demo pha Plan](docs/images/web_demo_plan.png) | ![Web demo pha Red](docs/images/web_demo_red.png) |
+
 ## Hướng dẫn chạy thử cục bộ
 
 ### 1. Cài đặt và khởi động ứng dụng mục tiêu WebSecBench (NovaPortal)
