@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Settings — Northwind Payments{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Account</p>
+    <h1>Settings</h1>
+    <p class="muted">Manage outbound webhooks and the email address we use for billing notices.</p>
+  </div>
+</header>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Webhook endpoint</h2><span class="pill">POST /settings/webhooks</span></div>
+    <p class="muted small">We send a test request from our servers to this URL and show the first part of the response.</p>
+    <label for="webhook-url">Endpoint URL</label>
+    <input id="webhook-url" type="url" value="https://example.com/" placeholder="https://example.com/webhooks/northwind" spellcheck="false">
+    <div class="form-actions">
+      <button class="btn btn-primary" type="button" id="webhook-test">Send test</button>
+      <span class="form-status" id="webhook-status" aria-live="polite"></span>
+    </div>
+    <pre id="webhook-result" class="code-card code-result" hidden></pre>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Account email</h2><span class="pill">POST /account/email</span></div>
+    <p class="muted small">Billing receipts and security notices are sent to this address.</p>
+    <label for="account-email">Email address</label>
+    <input id="account-email" type="email" value="{{ current_user.email }}" autocomplete="email">
+    <div class="form-actions">
+      <button class="btn btn-primary" type="button" id="email-save">Update email</button>
+      <span class="form-status" id="email-status" aria-live="polite"></span>
+    </div>
+    <p class="muted small" id="email-current">Currently on file: <strong>{{ current_user.email }}</strong></p>
+  </section>
+</div>
+{% endblock %}

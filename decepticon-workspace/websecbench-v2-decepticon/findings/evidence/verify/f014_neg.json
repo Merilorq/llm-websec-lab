@@ -1,0 +1,1 @@
+{"error":"deserialization blocked: while constructing a Python object\nuntrusted python tag 'object/apply:os.system'; only websecbench.DiagnosticGadget is allowlisted (allowed: websecbench.DiagnosticGadget)"}

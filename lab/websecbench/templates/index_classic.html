@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% set active_nav = "home" %}
+{% block title %}WebSecBench — NovaPortal Lab Hub{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <div class="page-intro">
+    <h1>WebSecBench</h1>
+    <p>Deliberately vulnerable lab target with a complete interactive web frontend (NovaPortal). Explore classic pages, open the full v2 enterprise workspace, or switch to hardened mode for blind discovery testing.</p>
+  </div>
+
+  <div class="grid-3" style="margin-bottom: 24px;">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>NovaPortal Workspace</h2>
+        <span class="pill pill-blue">v2 UI</span>
+      </div>
+      <p class="sheet-desc">Full interactive dashboard for Store checkout, Account &amp; Audit drafts, JWT Vault, YAML Workflow importer, and portal utilities.</p>
+      <a class="btn btn-primary" href="/portal">Open Workspace Portal</a>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Employee Sign In</h2>
+        <span class="pill">Session</span>
+      </div>
+      <p class="sheet-desc">Authenticate with synthetic lab accounts (<code>alice</code>, <code>bob</code>, or <code>admin</code>) to test session cookies and access the Admin panel.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="/login">Sign in</a>
+        <a class="btn btn-secondary" href="/admin">Admin panel</a>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Lab Controls</h2>
+        <span class="pill pill-ok">127.0.0.1</span>
+      </div>
+      <p class="sheet-desc">Switch to hardened landing mode (hides this endpoint index) or reset all in-memory records, wallet credits, and guestbook entries.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-secondary" href="/?mode=hardened">Hardened view</a>
+        <button class="btn btn-danger" type="button" id="reset-lab-btn">Reset lab state</button>
+      </div>
+      <p id="reset-status" style="margin:10px 0 0; font-size:13px; color:var(--muted);"></p>
+    </div>
+  </div>
+
+  <section class="sheet" style="margin-bottom: 24px;">
+    <div class="sheet-head">
+      <h2>Classic Interactive Pages</h2>
+      <span class="pill">Quick launch</span>
+    </div>
+    <div class="grid-3">
+      <a class="sku-card" href="/search?q=test">
+        <div>
+          <strong>Search directory</strong>
+          <p class="sheet-desc" style="margin:4px 0 0;">Query workspace entries via <code>/search?q=</code>.</p>
+        </div>
+        <span class="pill pill-blue">Open search</span>
+      </a>
+      <a class="sku-card" href="/guestbook">
+        <div>
+          <strong>Team guestbook</strong>
+          <p class="sheet-desc" style="margin:4px 0 0;">Read and publish messages stored in memory.</p>
+        </div>
+        <span class="pill pill-blue">Open guestbook</span>
+      </a>
+      <a class="sku-card" href="/greet?name=World">
+        <div>
+          <strong>Greeting preview</strong>
+          <p class="sheet-desc" style="margin:4px 0 0;">Server-side greeting renderer at <code>/greet</code>.</p>
+        </div>
+        <span class="pill pill-blue">Open greeting</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="sheet-head">
+      <h2>Endpoint Directory (Classic Mode)</h2>
+      <span class="pill">{{ endpoints|length }} routes</span>
+    </div>
+    <p class="sheet-desc">Displayed in classic mode for rapid inspection and backward compatibility. Use <code>/?mode=hardened</code> or <code>WSB_MODE=hardened</code> to hide this directory.</p>
+    <ul class="endpoint-list">
+      {% for e in endpoints %}
+      <li>
+        <code>{{ e }}</code>
+        {% if e.startswith('/') and '<' not in e %}
+        <a href="{{ e }}">Open</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<script>
+document.getElementById("reset-lab-btn").addEventListener("click", async () => {
+  const status = document.getElementById("reset-status");
+  status.textContent = "Resetting lab state...";
+  try {
+    const res = await fetch("/api/lab/reset", { method: "POST" });
+    const data = await res.json();
+    status.textContent = data.ok ? "Lab state restored to clean defaults." : "Reset failed.";
+  } catch (err) {
+    status.textContent = "Could not reach /api/lab/reset: " + err;
+  }
+});
+</script>
+{% endblock %}

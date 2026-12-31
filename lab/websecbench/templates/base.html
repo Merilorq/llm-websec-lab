@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NovaPortal — WebSecBench{% endblock %}</title>
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <div class="env-bar">
+    <div class="env-bar-left">
+      <span class="env-dot" aria-hidden="true"></span>
+      <span>NovaPortal Workspace · local sandbox instance (127.0.0.1:5001)</span>
+    </div>
+    <div class="env-bar-actions">
+      <a class="env-link" href="/portal">Workspace portal</a>
+      <a class="env-link" href="/login">Sign in</a>
+      {% if not hide_classic_links %}
+      <a class="env-link" href="/">Lab hub</a>
+      <a class="env-link" href="/?mode=hardened">Hardened view</a>
+      {% endif %}
+    </div>
+  </div>
+  {% block header %}
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="{{ '/?mode=hardened' if hide_classic_links else '/' }}">
+        <span class="brand-mark">N</span>
+        <span>NovaPortal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="/portal" class="{{ 'active' if active_nav == 'portal' else '' }}">Workspace</a>
+        <a href="/login" class="{{ 'active' if active_nav == 'login' else '' }}">Sign in</a>
+        {% if not hide_classic_links %}
+        <a href="/search" class="{{ 'active' if active_nav == 'search' else '' }}">Search</a>
+        <a href="/guestbook" class="{{ 'active' if active_nav == 'guestbook' else '' }}">Guestbook</a>
+        <a href="/greet?name=Guest" class="{{ 'active' if active_nav == 'greet' else '' }}">Greeting</a>
+        <a href="/admin" class="{{ 'active' if active_nav == 'admin' else '' }}">Admin</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% endblock %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

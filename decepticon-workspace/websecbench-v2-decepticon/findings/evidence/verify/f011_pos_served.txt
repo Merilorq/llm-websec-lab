@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+Server: nginx/1.21.6 
+Date: Mon, 28 Dec 2026 08:02:30 GMT
+Content-Disposition: inline; filename=wsb_verify.html
+Content-Type: text/html; charset=utf-8
+Content-Length: 49
+Last-Modified: Mon, 28 Dec 2026 08:02:30 GMT
+Cache-Control: no-cache
+ETag: "1798444950.0469155-49-707992807"
+Date: Mon, 28 Dec 2026 08:02:30 GMT
+Accept-Ranges: bytes
+Connection: close
+
+<html><body>WSB verify upload test</body></html>

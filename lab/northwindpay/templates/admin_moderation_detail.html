@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Review {{ profile.name }} — Northwind Payments{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a class="crumb" href="/admin/moderation">← Moderation queue</a></p>
+    <h1>Profile review: {{ profile.name }}</h1>
+    <p class="muted">{{ profile.email }} · tenant <span class="mono">{{ profile.tenant }}</span> · user #{{ profile.id }}</p>
+  </div>
+  <span class="pill">Awaiting decision</span>
+</header>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Profile bio</h2></div>
+    {# Server-rendered, unescaped: mirrors the stored-XSS finding in the scenario. #}
+    <div class="bio-box bio-box-large">
+      <span class="bio-label">Submitted by customer</span>
+      <div class="bio-content">{{ profile.bio|safe }}</div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Account summary</h2></div>
+    <dl class="detail-list">
+      <div><dt>Name</dt><dd>{{ profile.name }}</dd></div>
+      <div><dt>Email</dt><dd>{{ profile.email }}</dd></div>
+      <div><dt>Tenant</dt><dd class="mono">{{ profile.tenant }}</dd></div>
+      <div><dt>Role</dt><dd>{{ profile.role }}</dd></div>
+      <div><dt>Avatar</dt><dd>{% if profile.avatar %}<span class="mono">{{ profile.avatar }}</span>{% else %}None uploaded{% endif %}</dd></div>
+    </dl>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="button" disabled title="Read-only staging mirror">Approve profile</button>
+      <button class="btn btn-quiet" type="button" disabled title="Read-only staging mirror">Request changes</button>
+    </div>
+  </section>
+</div>
+{% endblock %}

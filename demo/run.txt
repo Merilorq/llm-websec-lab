@@ -1,0 +1,9 @@
+powershell -ExecutionPolicy Bypass -File "D:\Opencode_Project\llm-websec-lab\demo\local_alias.ps1" -Action install
+
+
+cd D:\Opencode_Project\llm-websec-lab
+python lab/northwindpay/gateway.py
+
+
+Tài khoản khách hàng: test.user@harborline.test / Harborline#2026
+Tài khoản quản trị (owner): a.rivera@northwindpay.com / Rivera#Owner2026 (hoặc thử nhập ' OR '1'='1' -- vào ô tài khoản ở /login)

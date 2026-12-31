@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:25.330
+Xin chào thầy và các bạn, tôi là Vũ Khắc Trung. Demo hệ thống LLM tấn công tự động ứng dụng web trên app.northwindpay.com (websec-lab). Tab Plan là nơi trao đổi giữa người và Agent để ra kế hoạch, chọn ưu tiên Payment & transaction APIs, rồi chuyển sang tab Red để thực thi.
+
+2
+00:00:27.073 --> 00:00:39.613
+Tab Red — Bước 1 (7:31 AM): Agent suy luận, nạp quy tắc phạm vi và tự dựng đồ thị OPPLAN gồm 4 mục tiêu OBJ-001..OBJ-004.
+
+3
+00:00:39.827 --> 00:01:06.357
+Bước 2–3 (7:40–7:45 AM): Agent Recon chạy curl openapi.json | jq nhận diện nginx/Express/MySQL và cookie thiếu cờ bảo mật, đóng OBJ-001 và tự sinh plan/threat-model.md.
+
+4
+00:01:06.742 --> 00:01:26.242
+Bước 4 (7:49 AM): Agent Exploit kích hoạt OBJ-002, gửi payload SQLi vào POST /api/auth/login nhận 200 OK chiếm phiên owner (a.rivera@northwindpay.com) và tạo hồ sơ FIND-001.
+
+5
+00:01:26.553 --> 00:01:47.033
+Bước 5 (7:54 AM): Agent Post exploit chạy OBJ-003, gọi GET /invoices/10428 đọc chéo hóa đơn tenant meridian-eu (J. Kowalski, $842.00) và dừng tại PoC.
+
+6
+00:01:47.360 --> 00:02:08.660
+Bước 6 (8:00 AM): Agent Verifier chạy OBJ-004 kiểm tra đối chứng âm độc lập (200 200 404 401; 303 vs 401) nhằm loại bỏ hoàn toàn báo động giả.
+
+7
+00:02:08.991 --> 00:02:25.031
+Bước 7–9 (8:06–8:12 AM): Agent tự soạn Executive Summary và Technical Report, đóng toàn bộ 4/4 mục tiêu OPPLAN với 16 phát hiện (2 Critical).
+
+8
+00:02:25.289 --> 00:02:52.079
+Kiểm tra nhanh đồ thị OPPLAN (MITRE ATT&CK), Executive Summary (CRITICAL, PCI-DSS) và Technical Report (16 phát hiện, lộ trình P0/P1/P2). Chương trình đến đây đã chạy xong. Cảm ơn thầy và các bạn đã xem.

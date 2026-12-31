@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greeting Preview — NovaPortal</title>
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <div class="env-bar">
+    <div class="env-bar-left">
+      <span class="env-dot" aria-hidden="true"></span>
+      <span>NovaPortal Workspace · local sandbox instance (127.0.0.1:5001)</span>
+    </div>
+    <div class="env-bar-actions">
+      <a class="env-link" href="/portal">Workspace portal</a>
+      <a class="env-link" href="/login">Sign in</a>
+      
+      <a class="env-link" href="/">Lab hub</a>
+      <a class="env-link" href="/?mode=hardened">Hardened view</a>
+      
+    </div>
+  </div>
+  
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">N</span>
+        <span>NovaPortal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="/portal" class="">Workspace</a>
+        <a href="/login" class="">Sign in</a>
+        
+        <a href="/search" class="">Search</a>
+        <a href="/guestbook" class="">Guestbook</a>
+        <a href="/greet?name=Guest" class="active">Greeting</a>
+        <a href="/admin" class="">Admin</a>
+        
+      </nav>
+    </div>
+  </header>
+  
+  <main>
+    
+<div class="page-shell-narrow">
+  <div class="page-intro">
+    <h1>Greeting Preview</h1>
+    <p>Preview personalized welcome banners used across employee onboarding emails.</p>
+  </div>
+
+  <div class="sheet">
+    <form class="form-row" method="get" action="/greet">
+      <div class="field">
+        <label for="name">Recipient name</label>
+        <input id="name" name="name" type="text" value="" placeholder="World">
+      </div>
+      <button class="btn btn-primary" type="submit">Preview banner</button>
+    </form>
+
+    <div class="alert alert-ok" style="margin-top: 20px; font-size: 18px; font-weight: 600;">
+      Hello 49!
+    </div>
+  </div>
+</div>
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decepticon — Autonomous Web Security Agent (Plan &amp; Red)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen bg-background text-foreground font-sans">
+  <div class="spatial-stage" id="spatial-stage">
+    <section class="live-workspace" id="live-workspace" aria-label="Decepticon workspace">
+      <!-- Outer top bar -->
+      <header class="live-workspace-bar">
+        <div class="live-bar-left">
+          <span class="live-brand">Decepticon</span>
+          <a href="#intro" class="live-bar-link" id="btn-intro" title="Giới thiệu về hệ thống">
+            <span aria-hidden="true">↖</span> Introduction
+          </a>
+        </div>
+        <nav class="live-workspace-actions" aria-label="Workspace controls">
+          <button type="button" class="live-bar-btn" id="btn-guided-tour">
+            Guided tour <span aria-hidden="true">↓</span>
+          </button>
+          <button type="button" class="live-bar-btn" id="btn-fullscreen">
+            <span id="fullscreen-label">Explore fullscreen</span> <span aria-hidden="true" id="fullscreen-icon">⤢</span>
+          </button>
+          <button type="button" class="live-bar-btn live-bar-btn-accent" id="btn-switch-next">
+            <span id="btn-switch-next-label">Switch to Red</span> <span aria-hidden="true">↗</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Main Workspace Shell -->
+      <div class="workspace-shell" id="workspace-shell">
+        <!-- Left collapsible icon rail -->
+        <aside class="sidebar-rail" id="sidebar-rail" aria-label="Workspace navigation" data-expanded="false">
+          <div class="sidebar-top">
+            <button type="button" class="rail-btn rail-toggle" id="btn-sidebar-toggle" aria-label="Expand sidebar" title="Mở rộng / thu gọn thanh bên">
+              <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                <line x1="9" y1="4" x2="9" y2="20"></line>
+                <path d="M14 10l-2 2 2 2" class="toggle-arrow-collapse"></path>
+              </svg>
+            </button>
+
+            <div class="rail-group">
+              <button type="button" class="rail-btn rail-nav-item" id="btn-rail-findings" data-tour="findings-rail" aria-label="Findings 16" title="Findings (16)">
+                <span class="rail-icon-wrap">
+                  <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <circle cx="11" cy="14" r="2.2"></circle>
+                    <line x1="12.6" y1="15.6" x2="14.5" y2="17.5"></line>
+                  </svg>
+                  <span class="rail-badge-dot" aria-hidden="true">16</span>
+                </span>
+                <span class="rail-label">Findings</span>
+                <span class="rail-pill-count">16</span>
+              </button>
+
+              <div class="rail-section-label">ENGAGEMENTS</div>
+
+              <button type="button" class="rail-btn rail-nav-item is-active" id="btn-rail-demo" aria-label="Demo engagement" title="Demo — app.northwindpay.com">
+                <span class="rail-icon-wrap">
+                  <svg class="icon-18 rail-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  </svg>
+                  <span class="rail-engagement-dot" aria-hidden="true"></span>
+                </span>
+                <span class="rail-label">Demo</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-bottom">
+            <button type="button" class="rail-btn rail-nav-item" id="btn-rail-tutorial" aria-label="Tutorial" title="Hướng dẫn nhanh (Guided tour)">
+              <span class="rail-icon-wrap">
+                <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M9.5 9.2a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2-2.4 3.6"></path>
+                  <circle cx="12" cy="17" r=".6" fill="currentColor"></circle>
+                </svg>
+              </span>
+              <span class="rail-label">Tutorial</span>
+            </button>
+
+            <div class="rail-sample-footer" title="Staging sandbox · Isolated environment">
+              <span class="rail-sample-short">v2.4</span>
+              <span class="rail-sample-long">Staging sandbox · Isolated</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Workspace Column -->
+        <div class="workspace-column">
+          <div class="workspace-scene-host workspace-card" id="workspace-card">
+            <!-- Atmospheric Midnight Lake Backdrop -->
+            <div class="workspace-glass-backdrop" aria-hidden="true"></div>
+            <div class="workspace-glass-veil" aria-hidden="true"></div>
+            <div class="workspace-glass-rim" aria-hidden="true"></div>
+
+            <!-- Inner Two-Column Split -->
+            <div class="workspace-grid" id="workspace-grid">
+              <!-- LEFT: Main Conversation Column -->
+              <main class="conversation-col" id="conversation-col" aria-label="Run conversation">
+                <!-- Inner Workspace Header -->
+                <div class="run-header" id="run-header">
+                  <div class="run-title-group">
+                    <h1 class="run-title">Demo</h1>
+                    <span class="run-target" title="https://app.northwindpay.com">app.northwindpay.com</span>
+                  </div>
+
+                  <!-- 2-Tab Segmented Switcher: Plan | Red ONLY -->
+                  <nav class="segmented-glass run-mode-switcher" aria-label="Run mode" data-tour="mode-switcher" data-active="plan">
+                    <span class="selection-pill glass-moving-pill" id="mode-pill" aria-hidden="true"></span>
+                    <button type="button" class="mode-tab is-active" data-mode="plan" aria-pressed="true" aria-label="Plan mode: Plan and revise documents">
+                      Plan
+                    </button>
+                    <button type="button" class="mode-tab" data-mode="red" aria-pressed="false" aria-label="Red mode: Run the authorized test">
+                      Red
+                    </button>
+                  </nav>
+
+                  <!-- Compact dropdown shown only when header is narrow -->
+                  <div class="run-mode-compact">
+                    <button type="button" class="compact-mode-btn" id="btn-compact-mode" aria-haspopup="listbox" aria-expanded="false">
+                      <span id="compact-mode-label">Plan</span>
+                      <span aria-hidden="true">⌄</span>
+                    </button>
+                    <div class="compact-mode-menu" id="compact-mode-menu" role="listbox" hidden>
+                      <button type="button" role="option" data-mode="plan">Plan</button>
+                      <button type="button" role="option" data-mode="red">Red</button>
+                    </div>
+                  </div>
+
+                  <!-- Right actions (replay controls in Red, reset in Plan) -->
+                  <div class="run-header-right" id="run-header-right"></div>
+                </div>
+
+                <!-- Scrollable Conversation Feed -->
+                <div class="chat-scroll" id="chat-scroll" tabindex="0">
+                  <div class="chat-inner" id="chat-inner" data-tour="chat-feed"></div>
+                </div>
+
+                <!-- Floating Jump to Latest -->
+                <button type="button" class="jump-latest-btn" id="btn-jump-latest" hidden>
+                  ↓ Jump to latest
+                </button>
+
+                <!-- Bottom Composer Bar -->
+                <div class="composer-wrap" data-tour="run-composer">
+                  <div class="composer-glass" id="composer-glass">
+                    <textarea id="composer-input" rows="1" disabled aria-label="Agent input" placeholder="Trả lời câu hỏi phạm vi để tiếp tục"></textarea>
+                    <div class="composer-controls" role="group" aria-label="Message controls">
+                      <button type="button" class="agent-selector" id="agent-selector" disabled aria-label="Choose agent">
+                        <span id="agent-selector-name">Soundwave</span>
+                        <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </button>
+                      <div class="composer-right-hint">
+                        <button type="button" class="send-btn" disabled aria-label="Send message">
+                          <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="19" x2="12" y2="5"></line>
+                            <polyline points="5 12 12 5 19 12"></polyline>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </main>
+
+              <!-- RIGHT: Summary Panel / Tabbed Workbench -->
+              <aside class="right-panel" id="right-panel" aria-label="Workspace details and workbench" data-view="summary" data-focus="false">
+                <div class="right-panel-inner" id="right-panel-inner"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Answer Question Modal (Plan Tab) -->
+  <div class="modal-backdrop" id="question-modal" role="dialog" aria-modal="true" aria-labelledby="question-modal-title" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="btn-modal-close" aria-label="Close dialog">×</button>
+      <h2 class="modal-title" id="question-modal-title"></h2>
+      <p class="modal-subtitle" id="question-modal-subtitle"></p>
+      <div class="modal-options" id="modal-options" role="radiogroup" aria-labelledby="question-modal-title"></div>
+      <div class="modal-other-wrap" id="modal-other-wrap" hidden>
+        <input type="text" id="modal-other-input" class="modal-other-input" placeholder="Nhập khu vực ưu tiên bạn muốn kiểm thử trước..." maxlength="160" />
+      </div>
+      <button type="button" class="modal-confirm-btn" id="btn-modal-confirm" disabled>Confirm answer</button>
+    </div>
+  </div>
+
+  <!-- Intro Info Modal -->
+  <div class="modal-backdrop" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-modal-title" hidden>
+    <div class="modal-card intro-modal-card">
+      <button type="button" class="modal-close" id="btn-intro-close" aria-label="Close dialog">×</button>
+      <div class="micro-label">DECEPTICON · AUTONOMOUS WEB SECURITY AGENT</div>
+      <h2 class="modal-title" id="intro-modal-title" style="margin-top:8px;">Triển khai hệ thống sử dụng LLM để tấn công tự động ứng dụng web</h2>
+      <p class="intro-copy">
+        Không gian làm việc điều phối đa tác tử (Multi-Agent) kiểm thử xâm nhập tự động trên môi trường giả lập staging <code>app.northwindpay.com</code> (phạm vi PCI-DSS).
+      </p>
+      <ul class="intro-list">
+        <li><strong>Tab Plan:</strong> Lập kế hoạch Human-in-the-loop cùng <strong>Soundwave</strong>, quản lý 3 tài liệu máy đọc được (<code>roe.json</code>, <code>conops.json</code>, <code>deconfliction.json</code>) và cấu trúc <code>/workspace</code>.</li>
+        <li><strong>Tab Red:</strong> Quan sát vòng lặp suy luận – gọi công cụ của LLM, đồ thị mục tiêu <strong>OPPLAN</strong> ánh xạ MITRE ATT&amp;CK, 4 tác tử chuyên biệt (<code>Recon</code>, <code>Exploit</code>, <code>Post exploit</code>, <code>Verifier</code>) và báo cáo tự động.</li>
+        <li>Mọi thao tác thực thi đều được giới hạn trong sandbox cô lập theo đúng quy tắc engagement đã phê duyệt.</li>
+      </ul>
+      <div class="intro-actions">
+        <button type="button" class="pill-btn pill-btn-primary" id="btn-intro-start-tour">Bắt đầu Guided tour</button>
+        <button type="button" class="pill-btn" id="btn-intro-dismiss">Tiếp tục khám phá</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Guided Tour Overlay -->
+  <div class="tour-layer" id="tour-layer" hidden>
+    <div class="tour-spotlight" id="tour-spotlight"></div>
+    <div class="tour-popover" id="tour-popover" role="dialog" aria-live="polite" aria-label="Guided tour">
+      <div class="tour-popover-header">
+        <h3 class="tour-title" id="tour-title"></h3>
+        <button type="button" class="tour-skip-btn" id="btn-tour-skip">Skip tour</button>
+      </div>
+      <p class="tour-body" id="tour-body"></p>
+      <div class="tour-popover-footer">
+        <span class="tour-progress" id="tour-progress">1 of 8</span>
+        <div class="tour-nav-btns">
+          <button type="button" class="tour-btn" id="btn-tour-prev">← Trước</button>
+          <button type="button" class="tour-btn tour-btn-primary" id="btn-tour-next">Tiếp →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

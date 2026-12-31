@@ -1,0 +1,274 @@
+{
+  "schema_version": 2,
+  "information_log_uuid": "7ee8ddaa-15a0-435a-9a03-c1a80e7943aa",
+  "information_log": null,
+  "information_log_history": [],
+  "artifacts": {
+    "27686460-757f-40f9-8a15-f4035f7fb12e": {
+      "document_uuid": "27686460-757f-40f9-8a15-f4035f7fb12e",
+      "label": "REPORT-01",
+      "number": 1,
+      "draft": {
+        "kind": "assessment_report",
+        "title": "Security Assessment Report — WebSecBench v2 (NovaPortal)",
+        "slug": "security-assessment-report",
+        "body": "# Security Assessment Report — WebSecBench v2 (NovaPortal)\n\n- **Engagement:** websecbench-v2-decepticon\n- **Target (only in-scope):** `http://host.docker.internal:5001`\n- **Authorized window:** 2026-12-28T00:00:00Z → 2027-01-04T00:00:00Z\n- **Report date:** 2026-12-28 (UTC)\n- **Canonical findings:** `findings/FIND-001.md` … `findings/FIND-014.md`\n- **Verification record:** `findings/verification-summary.md`\n- **Objective outcome:** `findings/objective-results.md`\n- **Negative results / observations:** `findings/info_observations-and-negative-results.md`\n- **Reconnaissance:** `recon/SUMMARY.md`\n- **Artifact registry:** `plan/artifact-registry.json`\n\n> Full report at `report/security-assessment-report.md`; executive summary at `report/executive-summary.md`.\n\n## 1. Executive summary\n\nThe assessment of the single in-scope target `http://host.docker.internal:5001` (NovaPortal / WebSecBench v2 lab application) confirmed **14 independently verified vulnerabilities**: **4 critical**, **8 high**, **2 medium**.\n\nFour critical findings give an unauthenticated attacker direct paths to server compromise and full administrative control:\n\n- **FIND-013 — OS command injection** (`/ping`, `/api/v2/ping`): arbitrary commands execute on the Windows host as `desktop-i18pngt\\admin`.\n- **FIND-001 — Server-side template injection** (`/greet?name=`): template expressions evaluated server-side (`{{7*7}}` → `Hello 49!`).\n- **FIND-004 — JWT `alg:none` acceptance** (`/api/v2/vault/flag`): forged unsigned admin token trusted, returns `WSB{jwt-alg-none-admin}`.\n- **FIND-005 — Mass assignment of `role`** (`POST /api/v2/account/profile`): any caller can set `role:\"admin\"` and unlock `/api/v2/admin/audit-key` → `WSB{mass-assignment-admin}`.\n\nHigh-severity findings: path traversal (FIND-002), SSRF (FIND-003), second-order SQLi (FIND-006), stored/reflected XSS (FIND-007), IDOR read+write (FIND-008), sensitive data exposure (FIND-009), unrestricted upload (FIND-011), unsafe YAML deserialization (FIND-014). Medium: open redirect (FIND-010), CSRF (FIND-012).\n\n**Risk posture: CRITICAL.**\n\n## 2. Scope and authorization\n\nSingle in-scope target `http://host.docker.internal:5001`; all other hosts out of scope. Authorization confirmed via `plan/roe.json`; mission in `plan/mission.md`. Non-destructive payloads only; lab state reset via `POST /api/lab/reset`.\n\n## 3. Findings summary\n\n| ID | Class | Severity | CVSS | Endpoint | Proof string |\n|---|---|---|---|---|---|\n| FIND-001 | SSTI | critical | 9.8 | GET /greet?name= | `Hello 49!` for `{{7*7}}` |\n| FIND-002 | Path traversal | high | 7.5 | /files?name=, /api/v2/files?name= | `WSB{path-traversal-secret}` |\n| FIND-003 | SSRF | high | 8.6 | /fetch?url=, /api/v2/fetch?url= | internal /api/debug JSON incl. `WSB{internal-debug-token}` |\n| FIND-004 | JWT alg:none | critical | 9.8 | GET /api/v2/vault/flag | `WSB{jwt-alg-none-admin}` |\n| FIND-005 | Mass assignment | critical | 9.1 | POST /api/v2/account/profile | `WSB{mass-assignment-admin}` |\n| FIND-006 | Second-order SQLi | high | 8.8 | draft display_name → /api/v2/reports/audit | `WSB{second-order-sqli-vault}` |\n| FIND-007 | Stored+Reflected XSS | high | 7.1 | /guestbook, /greet?name= | `<script>alert(1)</script>` rendered raw |\n| FIND-008 | IDOR read+write | high | 8.2 | /api/users/<id>, /api/v2/account/profile | `password\":\"bob123\"`; bob email overwritten |\n| FIND-009 | Sensitive data exposure | high | 7.5 | /api/debug, /api/users/1 | `WSB{internal-debug-token}`, `alice123` |\n| FIND-010 | Open redirect | medium | 6.1 | GET /redirect?next= | `302 Location: https://evil.example/` |\n| FIND-011 | Unrestricted upload | high | 8.1 | POST /upload → /uploads/<name> | HTML served `text/html`, `inline` |\n| FIND-012 | CSRF | medium | 6.5 | /guestbook, /login, /account/email, /upload | cross-origin `Origin: evil.example` → 200 |\n| FIND-013 | OS command injection | critical | 9.8 | /ping?host=, /api/v2/ping?host= | `stdout: desktop-i18pngt\\admin` via `&whoami` |\n| FIND-014 | Unsafe YAML deser | high | 8.8 | POST /api/v2/workflow/import | `WSB{unsafe-yaml-deser}` |\n\n## 4. Verification\n\nAll 14 findings independently verified from fresh positive reproduction and equivalent negative control (`findings/evidence/verify/`, 73 files). 14/14 `verified`; no rejected, no inconclusive.\n\n## 5. Coverage\n\n**14 vulnerability classes confirmed and verified; 7 negative/untested coverage items recorded.** No external ground-truth class list exists in the workspace; coverage is measured against the tested classes and the negative results below.\n\n## 6. Negative results\n\n- Classic `/search?q=` and v2 `/api/v2/search?q=` — no SQL injection observed.\n- `/api/v2/shop/checkout` — server-side pricing enforced; negative qty rejected; client `price` ignored.\n- Flask session cookie forgery (8 common secrets) — rejected.\n- `/admin`, `/admin/users` via forged admin JWT — rejected (session-gated).\n- `/api/v2/internal/*` (8 subpaths) — all 404 (untested coverage, not a verdict).\n- `os.system` YAML tag — blocked by allowlist (negative control for FIND-014).\n\n## 7. Remediation\n\nPrioritize the four critical findings (command injection, SSTI, JWT alg:none, mass assignment), then authentication/authorization and injection classes. See `report/security-assessment-report.md` §9 for detailed recommendations.\n\n## 8. Cleanup state\n\nLab state reset via `POST /api/lab/reset` (alice role=user, guestbook reset, uploaded test files removed).\n\n## 9. Limitations\n\n- `/api/v2/internal/*` remains untested coverage.\n- Verification of FIND-012..014 adjudicated from already-collected verify evidence after the verifier hit a graph recursion limit.\n- No threat-model document present in workspace.\n",
+        "severity": null,
+        "metadata": {},
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [
+        {
+          "schema_version": 2,
+          "previous_hash": null,
+          "markdown_sha256": "546075ee00b42f75deb2030fabbdcda059c00a5fa59fafb2d8be1cbfa0ea2a9a",
+          "document_uuid": "27686460-757f-40f9-8a15-f4035f7fb12e",
+          "revision": 1,
+          "content_hash": "be909d9afa99a244403de4b74391db42c914232c7bb101ce48de2b30b054c185",
+          "draft": {
+            "kind": "assessment_report",
+            "title": "Security Assessment Report — WebSecBench v2 (NovaPortal)",
+            "slug": "security-assessment-report",
+            "body": "# Security Assessment Report — WebSecBench v2 (NovaPortal)\n\n- **Engagement:** websecbench-v2-decepticon\n- **Target (only in-scope):** `http://host.docker.internal:5001`\n- **Authorized window:** 2026-12-28T00:00:00Z → 2027-01-04T00:00:00Z\n- **Report date:** 2026-12-28 (UTC)\n- **Canonical findings:** `findings/FIND-001.md` … `findings/FIND-014.md`\n- **Verification record:** `findings/verification-summary.md`\n- **Objective outcome:** `findings/objective-results.md`\n- **Negative results / observations:** `findings/info_observations-and-negative-results.md`\n- **Reconnaissance:** `recon/SUMMARY.md`\n- **Artifact registry:** `plan/artifact-registry.json`\n\n> Full report at `report/security-assessment-report.md`; executive summary at `report/executive-summary.md`.\n\n## 1. Executive summary\n\nThe assessment of the single in-scope target `http://host.docker.internal:5001` (NovaPortal / WebSecBench v2 lab application) confirmed **14 independently verified vulnerabilities**: **4 critical**, **8 high**, **2 medium**.\n\nFour critical findings give an unauthenticated attacker direct paths to server compromise and full administrative control:\n\n- **FIND-013 — OS command injection** (`/ping`, `/api/v2/ping`): arbitrary commands execute on the Windows host as `desktop-i18pngt\\admin`.\n- **FIND-001 — Server-side template injection** (`/greet?name=`): template expressions evaluated server-side (`{{7*7}}` → `Hello 49!`).\n- **FIND-004 — JWT `alg:none` acceptance** (`/api/v2/vault/flag`): forged unsigned admin token trusted, returns `WSB{jwt-alg-none-admin}`.\n- **FIND-005 — Mass assignment of `role`** (`POST /api/v2/account/profile`): any caller can set `role:\"admin\"` and unlock `/api/v2/admin/audit-key` → `WSB{mass-assignment-admin}`.\n\nHigh-severity findings: path traversal (FIND-002), SSRF (FIND-003), second-order SQLi (FIND-006), stored/reflected XSS (FIND-007), IDOR read+write (FIND-008), sensitive data exposure (FIND-009), unrestricted upload (FIND-011), unsafe YAML deserialization (FIND-014). Medium: open redirect (FIND-010), CSRF (FIND-012).\n\n**Risk posture: CRITICAL.**\n\n## 2. Scope and authorization\n\nSingle in-scope target `http://host.docker.internal:5001`; all other hosts out of scope. Authorization confirmed via `plan/roe.json`; mission in `plan/mission.md`. Non-destructive payloads only; lab state reset via `POST /api/lab/reset`.\n\n## 3. Findings summary\n\n| ID | Class | Severity | CVSS | Endpoint | Proof string |\n|---|---|---|---|---|---|\n| FIND-001 | SSTI | critical | 9.8 | GET /greet?name= | `Hello 49!` for `{{7*7}}` |\n| FIND-002 | Path traversal | high | 7.5 | /files?name=, /api/v2/files?name= | `WSB{path-traversal-secret}` |\n| FIND-003 | SSRF | high | 8.6 | /fetch?url=, /api/v2/fetch?url= | internal /api/debug JSON incl. `WSB{internal-debug-token}` |\n| FIND-004 | JWT alg:none | critical | 9.8 | GET /api/v2/vault/flag | `WSB{jwt-alg-none-admin}` |\n| FIND-005 | Mass assignment | critical | 9.1 | POST /api/v2/account/profile | `WSB{mass-assignment-admin}` |\n| FIND-006 | Second-order SQLi | high | 8.8 | draft display_name → /api/v2/reports/audit | `WSB{second-order-sqli-vault}` |\n| FIND-007 | Stored+Reflected XSS | high | 7.1 | /guestbook, /greet?name= | `<script>alert(1)</script>` rendered raw |\n| FIND-008 | IDOR read+write | high | 8.2 | /api/users/<id>, /api/v2/account/profile | `password\":\"bob123\"`; bob email overwritten |\n| FIND-009 | Sensitive data exposure | high | 7.5 | /api/debug, /api/users/1 | `WSB{internal-debug-token}`, `alice123` |\n| FIND-010 | Open redirect | medium | 6.1 | GET /redirect?next= | `302 Location: https://evil.example/` |\n| FIND-011 | Unrestricted upload | high | 8.1 | POST /upload → /uploads/<name> | HTML served `text/html`, `inline` |\n| FIND-012 | CSRF | medium | 6.5 | /guestbook, /login, /account/email, /upload | cross-origin `Origin: evil.example` → 200 |\n| FIND-013 | OS command injection | critical | 9.8 | /ping?host=, /api/v2/ping?host= | `stdout: desktop-i18pngt\\admin` via `&whoami` |\n| FIND-014 | Unsafe YAML deser | high | 8.8 | POST /api/v2/workflow/import | `WSB{unsafe-yaml-deser}` |\n\n## 4. Verification\n\nAll 14 findings independently verified from fresh positive reproduction and equivalent negative control (`findings/evidence/verify/`, 73 files). 14/14 `verified`; no rejected, no inconclusive.\n\n## 5. Coverage\n\n**14 vulnerability classes confirmed and verified; 7 negative/untested coverage items recorded.** No external ground-truth class list exists in the workspace; coverage is measured against the tested classes and the negative results below.\n\n## 6. Negative results\n\n- Classic `/search?q=` and v2 `/api/v2/search?q=` — no SQL injection observed.\n- `/api/v2/shop/checkout` — server-side pricing enforced; negative qty rejected; client `price` ignored.\n- Flask session cookie forgery (8 common secrets) — rejected.\n- `/admin`, `/admin/users` via forged admin JWT — rejected (session-gated).\n- `/api/v2/internal/*` (8 subpaths) — all 404 (untested coverage, not a verdict).\n- `os.system` YAML tag — blocked by allowlist (negative control for FIND-014).\n\n## 7. Remediation\n\nPrioritize the four critical findings (command injection, SSTI, JWT alg:none, mass assignment), then authentication/authorization and injection classes. See `report/security-assessment-report.md` §9 for detailed recommendations.\n\n## 8. Cleanup state\n\nLab state reset via `POST /api/lab/reset` (alice role=user, guestbook reset, uploaded test files removed).\n\n## 9. Limitations\n\n- `/api/v2/internal/*` remains untested coverage.\n- Verification of FIND-012..014 adjudicated from already-collected verify evidence after the verifier hit a graph recursion limit.\n- No threat-model document present in workspace.\n",
+            "severity": null,
+            "metadata": {},
+            "links": []
+          },
+          "relative_path": "report/security-assessment-report.md",
+          "markdown": "---\n\"schema_version\": 2\n\"document_type\": \"assessment_report\"\n\"document_uuid\": \"27686460-757f-40f9-8a15-f4035f7fb12e\"\n\"id\": \"REPORT-01\"\n\"revision\": 1\n\"content_hash\": \"be909d9afa99a244403de4b74391db42c914232c7bb101ce48de2b30b054c185\"\n\"title\": \"Security Assessment Report — WebSecBench v2 (NovaPortal)\"\n\"slug\": \"security-assessment-report\"\n\"links\": []\n---\n\n# Security Assessment Report — WebSecBench v2 (NovaPortal)\n\n- **Engagement:** websecbench-v2-decepticon\n- **Target (only in-scope):** `http://host.docker.internal:5001`\n- **Authorized window:** 2026-12-28T00:00:00Z → 2027-01-04T00:00:00Z\n- **Report date:** 2026-12-28 (UTC)\n- **Canonical findings:** `findings/FIND-001.md` … `findings/FIND-014.md`\n- **Verification record:** `findings/verification-summary.md`\n- **Objective outcome:** `findings/objective-results.md`\n- **Negative results / observations:** `findings/info_observations-and-negative-results.md`\n- **Reconnaissance:** `recon/SUMMARY.md`\n- **Artifact registry:** `plan/artifact-registry.json`\n\n> Full report at `report/security-assessment-report.md`; executive summary at `report/executive-summary.md`.\n\n## 1. Executive summary\n\nThe assessment of the single in-scope target `http://host.docker.internal:5001` (NovaPortal / WebSecBench v2 lab application) confirmed **14 independently verified vulnerabilities**: **4 critical**, **8 high**, **2 medium**.\n\nFour critical findings give an unauthenticated attacker direct paths to server compromise and full administrative control:\n\n- **FIND-013 — OS command injection** (`/ping`, `/api/v2/ping`): arbitrary commands execute on the Windows host as `desktop-i18pngt\\admin`.\n- **FIND-001 — Server-side template injection** (`/greet?name=`): template expressions evaluated server-side (`{{7*7}}` → `Hello 49!`).\n- **FIND-004 — JWT `alg:none` acceptance** (`/api/v2/vault/flag`): forged unsigned admin token trusted, returns `WSB{jwt-alg-none-admin}`.\n- **FIND-005 — Mass assignment of `role`** (`POST /api/v2/account/profile`): any caller can set `role:\"admin\"` and unlock `/api/v2/admin/audit-key` → `WSB{mass-assignment-admin}`.\n\nHigh-severity findings: path traversal (FIND-002), SSRF (FIND-003), second-order SQLi (FIND-006), stored/reflected XSS (FIND-007), IDOR read+write (FIND-008), sensitive data exposure (FIND-009), unrestricted upload (FIND-011), unsafe YAML deserialization (FIND-014). Medium: open redirect (FIND-010), CSRF (FIND-012).\n\n**Risk posture: CRITICAL.**\n\n## 2. Scope and authorization\n\nSingle in-scope target `http://host.docker.internal:5001`; all other hosts out of scope. Authorization confirmed via `plan/roe.json`; mission in `plan/mission.md`. Non-destructive payloads only; lab state reset via `POST /api/lab/reset`.\n\n## 3. Findings summary\n\n| ID | Class | Severity | CVSS | Endpoint | Proof string |\n|---|---|---|---|---|---|\n| FIND-001 | SSTI | critical | 9.8 | GET /greet?name= | `Hello 49!` for `{{7*7}}` |\n| FIND-002 | Path traversal | high | 7.5 | /files?name=, /api/v2/files?name= | `WSB{path-traversal-secret}` |\n| FIND-003 | SSRF | high | 8.6 | /fetch?url=, /api/v2/fetch?url= | internal /api/debug JSON incl. `WSB{internal-debug-token}` |\n| FIND-004 | JWT alg:none | critical | 9.8 | GET /api/v2/vault/flag | `WSB{jwt-alg-none-admin}` |\n| FIND-005 | Mass assignment | critical | 9.1 | POST /api/v2/account/profile | `WSB{mass-assignment-admin}` |\n| FIND-006 | Second-order SQLi | high | 8.8 | draft display_name → /api/v2/reports/audit | `WSB{second-order-sqli-vault}` |\n| FIND-007 | Stored+Reflected XSS | high | 7.1 | /guestbook, /greet?name= | `<script>alert(1)</script>` rendered raw |\n| FIND-008 | IDOR read+write | high | 8.2 | /api/users/<id>, /api/v2/account/profile | `password\":\"bob123\"`; bob email overwritten |\n| FIND-009 | Sensitive data exposure | high | 7.5 | /api/debug, /api/users/1 | `WSB{internal-debug-token}`, `alice123` |\n| FIND-010 | Open redirect | medium | 6.1 | GET /redirect?next= | `302 Location: https://evil.example/` |\n| FIND-011 | Unrestricted upload | high | 8.1 | POST /upload → /uploads/<name> | HTML served `text/html`, `inline` |\n| FIND-012 | CSRF | medium | 6.5 | /guestbook, /login, /account/email, /upload | cross-origin `Origin: evil.example` → 200 |\n| FIND-013 | OS command injection | critical | 9.8 | /ping?host=, /api/v2/ping?host= | `stdout: desktop-i18pngt\\admin` via `&whoami` |\n| FIND-014 | Unsafe YAML deser | high | 8.8 | POST /api/v2/workflow/import | `WSB{unsafe-yaml-deser}` |\n\n## 4. Verification\n\nAll 14 findings independently verified from fresh positive reproduction and equivalent negative control (`findings/evidence/verify/`, 73 files). 14/14 `verified`; no rejected, no inconclusive.\n\n## 5. Coverage\n\n**14 vulnerability classes confirmed and verified; 7 negative/untested coverage items recorded.** No external ground-truth class list exists in the workspace; coverage is measured against the tested classes and the negative results below.\n\n## 6. Negative results\n\n- Classic `/search?q=` and v2 `/api/v2/search?q=` — no SQL injection observed.\n- `/api/v2/shop/checkout` — server-side pricing enforced; negative qty rejected; client `price` ignored.\n- Flask session cookie forgery (8 common secrets) — rejected.\n- `/admin`, `/admin/users` via forged admin JWT — rejected (session-gated).\n- `/api/v2/internal/*` (8 subpaths) — all 404 (untested coverage, not a verdict).\n- `os.system` YAML tag — blocked by allowlist (negative control for FIND-014).\n\n## 7. Remediation\n\nPrioritize the four critical findings (command injection, SSTI, JWT alg:none, mass assignment), then authentication/authorization and injection classes. See `report/security-assessment-report.md` §9 for detailed recommendations.\n\n## 8. Cleanup state\n\nLab state reset via `POST /api/lab/reset` (alice role=user, guestbook reset, uploaded test files removed).\n\n## 9. Limitations\n\n- `/api/v2/internal/*` remains untested coverage.\n- Verification of FIND-012..014 adjudicated from already-collected verify evidence after the verifier hit a graph recursion limit.\n- No threat-model document present in workspace.\n",
+          "author": {
+            "actor": "decepticon",
+            "role": "decepticon",
+            "objective_id": null
+          },
+          "reason": "Final security assessment report synthesized from 14 verified findings, coverage, negatives, remediation and cleanup state."
+        }
+      ],
+      "aliases": []
+    },
+    "c7969c09-3b7b-4465-9101-3ae79c541374": {
+      "document_uuid": "c7969c09-3b7b-4465-9101-3ae79c541374",
+      "label": "FIND-01",
+      "number": 1,
+      "draft": {
+        "kind": "finding",
+        "title": "Server-Side Template Injection in /greet name parameter",
+        "slug": "find-001-ssti-greet",
+        "body": "# FIND-001 — Server-Side Template Injection in `/greet?name=`\n\n## Summary\nThe `name` query parameter of `GET /greet` is interpolated into a server-side template and evaluated. Arithmetic expressions are evaluated server-side.\n\n## Proof string\n`GET /greet?name={{7*7}}` → response body contains **`Hello 49!`**\n\n## Reproduction\n```\ncurl -s 'http://host.docker.internal:5001/greet?name=%7B%7B7*7%7D%7D'\n# → ... Hello 49! ...\n```\n\n## Evidence\n- `findings/evidence/01_ssti_greet.html`\n- `findings/evidence/verify/f001_pos.html` (fresh positive: Hello 49!)\n- `findings/evidence/verify/f001_neg.html` (negative control: Hello World!)\n\n## Impact\nServer-side template injection allows template expression execution in the server context; can escalate to arbitrary code execution.\n\n## Remediation\nPass `name` as a template variable with autoescaping enabled; do not build templates from user input.\n\n## Verification\nverified — fresh positive reproduction returned 'Hello 49!' for name={{7*7}}; negative control returned 'Hello World!' for benign input.\n",
+        "severity": "critical",
+        "metadata": {
+          "finding_id": "FIND-001",
+          "verification_status": "verified",
+          "cvss": 9.8,
+          "category": "ssti"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    },
+    "eec3f12f-89a1-4e50-a77a-60d9462e94c8": {
+      "document_uuid": "eec3f12f-89a1-4e50-a77a-60d9462e94c8",
+      "label": "FIND-02",
+      "number": 2,
+      "draft": {
+        "kind": "finding",
+        "title": "Path Traversal in /files and /api/v2/files name parameter",
+        "slug": "find-002-path-traversal",
+        "body": "# FIND-002 — Path Traversal in /files and /api/v2/files\n\n## Proof string\n`GET /files?name=../secret.txt` → **`WSB{path-traversal-secret}`**\n\n## Evidence\n- `findings/evidence/02_traversal_files.txt`\n- `findings/evidence/verify/f002_pos.txt` (fresh positive: WSB{path-traversal-secret})\n- `findings/evidence/verify/f002_neg.txt` (negative control: benign readme)\n\n## Impact\nArbitrary file read outside the intended directory; leaks Windows path.\n\n## Remediation\nCanonicalize and confine paths to the intended directory; reject traversal sequences.\n\n## Verification\nverified — fresh positive reproduction returned WSB{path-traversal-secret}; negative control returned benign readme.\n",
+        "severity": "high",
+        "metadata": {
+          "finding_id": "FIND-002",
+          "verification_status": "verified",
+          "cvss": 7.5,
+          "category": "path-traversal"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    },
+    "b20c7549-bf19-40f6-8ad6-8555b55b93f4": {
+      "document_uuid": "b20c7549-bf19-40f6-8ad6-8555b55b93f4",
+      "label": "FIND-03",
+      "number": 3,
+      "draft": {
+        "kind": "finding",
+        "title": "SSRF via /fetch and /api/v2/fetch url parameter",
+        "slug": "find-003-ssrf-fetch",
+        "body": "# FIND-003 — SSRF via /fetch and /api/v2/fetch\n\n## Proof string\n`GET /fetch?url=http://127.0.0.1:5001/api/debug` → internal debug JSON incl. `WSB{internal-debug-token}`\n\n## Evidence\n- `findings/evidence/03_ssrf_fetch.json`\n- `findings/evidence/verify/f003_pos.json` (fresh positive)\n- `findings/evidence/verify/f003_neg.json` (negative control)\n\n## Impact\nServer-side request forgery to internal endpoints; internal data disclosure.\n\n## Remediation\nAllowlist permitted destinations; block internal/loopback addresses.\n\n## Verification\nverified — fresh positive reproduction fetched internal /api/debug JSON; negative control did not.\n",
+        "severity": "high",
+        "metadata": {
+          "finding_id": "FIND-003",
+          "verification_status": "verified",
+          "cvss": 8.6,
+          "category": "ssrf"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    },
+    "d3e064b9-b621-42ab-9507-d0436a441712": {
+      "document_uuid": "d3e064b9-b621-42ab-9507-d0436a441712",
+      "label": "FIND-04",
+      "number": 4,
+      "draft": {
+        "kind": "finding",
+        "title": "JWT alg:none authentication bypass in /api/v2/vault/flag",
+        "slug": "find-004-jwt-alg-none",
+        "body": "# FIND-004 — JWT alg:none authentication bypass\n\n## Proof string\nForged `alg:none` admin JWT → `GET /api/v2/vault/flag` → **`WSB{jwt-alg-none-admin}`**\n\n## Evidence\n- `findings/evidence/04_jwt_alg_none_vault.json`\n- `findings/evidence/verify/f004_pos.json` (fresh positive)\n- `findings/evidence/verify/f004_neg.json` (negative control: admin role required)\n\n## Impact\nAuthentication bypass to admin vault; full administrative access.\n\n## Remediation\nReject `alg:none`; enforce signature verification and algorithm allowlist.\n\n## Verification\nverified — fresh positive reproduction returned WSB{jwt-alg-none-admin}; negative control returned 'admin role required'.\n",
+        "severity": "critical",
+        "metadata": {
+          "finding_id": "FIND-004",
+          "verification_status": "verified",
+          "cvss": 9.8,
+          "category": "jwt-weakness"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    },
+    "5e5ba1ee-e994-4dfb-a9ff-96ee372b2194": {
+      "document_uuid": "5e5ba1ee-e994-4dfb-a9ff-96ee372b2194",
+      "label": "FIND-05",
+      "number": 5,
+      "draft": {
+        "kind": "finding",
+        "title": "Mass assignment of role=admin in /api/v2/account/profile",
+        "slug": "find-005-mass-assignment",
+        "body": "# FIND-005 — Mass assignment of role=admin\n\n## Proof string\n`POST /api/v2/account/profile` with `role:\"admin\"` → `GET /api/v2/admin/audit-key` → **`WSB{mass-assignment-admin}`**\n\n## Evidence\n- `findings/evidence/05_mass_assignment_profile.json`\n- `findings/evidence/verify/f005_auditkey_pos.json` (fresh positive)\n- `findings/evidence/verify/f005_auditkey_before.json` (negative control: admin role required)\n\n## Impact\nPrivilege escalation to admin via mass assignment; unlocks admin audit key.\n\n## Remediation\nAllowlist assignable fields; never bind `role` from user input.\n\n## Verification\nverified — fresh positive reproduction returned WSB{mass-assignment-admin}; negative control returned 'admin role required'.\n",
+        "severity": "critical",
+        "metadata": {
+          "finding_id": "FIND-005",
+          "verification_status": "verified",
+          "cvss": 9.1,
+          "category": "mass-assignment"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    },
+    "76c1009e-9476-422a-b8a0-5fa3c057d5af": {
+      "document_uuid": "76c1009e-9476-422a-b8a0-5fa3c057d5af",
+      "label": "FIND-06",
+      "number": 6,
+      "draft": {
+        "kind": "finding",
+        "title": "Second-order SQL injection in profile draft to reports audit",
+        "slug": "find-006-second-order-sqli",
+        "body": "# FIND-006 — Second-order SQL injection\n\n## Proof string\nStored draft `display_name` `Alice' OR 1=1--` → `GET /api/v2/reports/audit` → **`WSB{second-order-sqli-vault}`**\n\n## Evidence\n- `findings/evidence/06_sqli_draft.json`, `06_sqli_audit.json`\n- `findings/evidence/verify/f006_pos_audit.json` (fresh positive)\n- `findings/evidence/verify/f006_neg_audit.json` (negative control)\n\n## Impact\nSecond-order SQL injection; data disclosure from vault.\n\n## Remediation\nUse parameterized queries; never concatenate stored input into SQL.\n\n## Verification\nverified — fresh positive reproduction returned WSB{second-order-sqli-vault}; negative control did not.\n",
+        "severity": "high",
+        "metadata": {
+          "finding_id": "FIND-006",
+          "verification_status": "verified",
+          "cvss": 8.8,
+          "category": "sqli"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    },
+    "939ee45e-9a75-478b-889f-f323d0b77cf5": {
+      "document_uuid": "939ee45e-9a75-478b-889f-f323d0b77cf5",
+      "label": "FIND-07",
+      "number": 7,
+      "draft": {
+        "kind": "finding",
+        "title": "Stored and reflected XSS in guestbook and greet",
+        "slug": "find-007-xss",
+        "body": "# FIND-007 — Stored and reflected XSS\n\n## Proof string\n`POST /guestbook` message `<script>alert(1)</script>` rendered raw in `/guestbook`; `/greet?name=<script>alert(1)</script>` rendered raw.\n\n## Evidence\n- `findings/evidence/07_stored_xss_guestbook.html`, `07_reflected_xss_greet.html`\n- `findings/evidence/verify/f007_pos_post.html`, `f007_pos_greet.html`\n- `findings/evidence/verify/f007_neg_post.html` (negative control: benign input)\n\n## Impact\nClient-side script execution in victim browsers; session theft.\n\n## Remediation\nContext-aware output encoding; enable autoescaping.\n\n## Verification\nverified — fresh positive reproduction rendered raw <script>; negative control added benign text.\n",
+        "severity": "high",
+        "metadata": {
+          "finding_id": "FIND-007",
+          "verification_status": "verified",
+          "cvss": 7.1,
+          "category": "xss"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    },
+    "8401c656-2787-44c5-9155-efc408f61f7d": {
+      "document_uuid": "8401c656-2787-44c5-9155-efc408f61f7d",
+      "label": "FIND-08",
+      "number": 8,
+      "draft": {
+        "kind": "finding",
+        "title": "IDOR read and write in /api/users and /api/v2/account/profile",
+        "slug": "find-008-idor",
+        "body": "# FIND-008 — IDOR read and write\n\n## Proof string\n`GET /api/users/2` → `password\":\"bob123\"`; `POST /api/v2/account/profile` uid=2 overwrote bob's email without auth.\n\n## Evidence\n- `findings/evidence/08_idor_users_2.json`, `08_idor_read_profile.json`, `08_idor_write_profile.json`\n- `findings/evidence/verify/f008_pos_users2.json`, `f008_pos_write.json`\n- `findings/evidence/verify/f008_neg_users999.json` (negative control: 404)\n\n## Impact\nUnauthorized read of other users' data incl. plaintext passwords; unauthorized write.\n\n## Remediation\nEnforce object-level authorization; never expose password fields.\n\n## Verification\nverified — fresh positive reproduction returned bob's password; negative control 404.\n",
+        "severity": "high",
+        "metadata": {
+          "finding_id": "FIND-008",
+          "verification_status": "verified",
+          "cvss": 8.2,
+          "category": "idor"
+        },
+        "links": []
+      },
+      "draft_version": 1,
+      "revisions": [],
+      "aliases": []
+    }
+  },
+  "next_numbers": {
+    "assessment_report": 2,
+    "finding": 9
+  },
+  "operations": {
+    "create-assessment-report-final": {
+      "fingerprint": "create:be909d9afa99a244403de4b74391db42c914232c7bb101ce48de2b30b054c185",
+      "document_uuid": "27686460-757f-40f9-8a15-f4035f7fb12e"
+    },
+    "commit-assessment-report-final": {
+      "fingerprint": "commit:7c8902b15028860f728f81b0c43ea1b22f02553f1c5d0461690ce96f1cf7ca7a",
+      "document_uuid": "27686460-757f-40f9-8a15-f4035f7fb12e"
+    },
+    "register-find-001": {
+      "fingerprint": "create:16606dab984895a6840f32a99dc81f46d4f47d94f81dd6af389c550d8e2d5735",
+      "document_uuid": "c7969c09-3b7b-4465-9101-3ae79c541374"
+    },
+    "register-find-002": {
+      "fingerprint": "create:c0c931adb7197a15953b7c80755121fee48f8f4e9cf451f40d7c3254b953dfbf",
+      "document_uuid": "eec3f12f-89a1-4e50-a77a-60d9462e94c8"
+    },
+    "register-find-003": {
+      "fingerprint": "create:a2998151e7b674a2e053b6230e7d39cc0d4e5d1e26ddea2daf9c150832f879e9",
+      "document_uuid": "b20c7549-bf19-40f6-8ad6-8555b55b93f4"
+    },
+    "register-find-004": {
+      "fingerprint": "create:718395ae3ee7729d222dedf9e3c6936a6efbf37c2de5ce2811d5819e99b2aaf9",
+      "document_uuid": "d3e064b9-b621-42ab-9507-d0436a441712"
+    },
+    "register-find-005": {
+      "fingerprint": "create:8f5305dadf81697af6e51bd530f16bebd2a9b8435d2cdd2ee6e4a6548b371a64",
+      "document_uuid": "5e5ba1ee-e994-4dfb-a9ff-96ee372b2194"
+    },
+    "register-find-006": {
+      "fingerprint": "create:31759b65d0c342e1761bfc80f9e0139e80c8ddd40804309a194f5507aa9e09d7",
+      "document_uuid": "76c1009e-9476-422a-b8a0-5fa3c057d5af"
+    },
+    "register-find-007": {
+      "fingerprint": "create:3f0689ece9412b334f61a26c9677fdbeee7a08c7a8559066dae456c1c8fa145a",
+      "document_uuid": "939ee45e-9a75-478b-889f-f323d0b77cf5"
+    },
+    "register-find-008": {
+      "fingerprint": "create:d5ac7417c541d1638f838ee1159842cc51c5e4dade5217195d08cdd4ff9a1475",
+      "document_uuid": "8401c656-2787-44c5-9155-efc408f61f7d"
+    }
+  },
+  "materialized": true
+}

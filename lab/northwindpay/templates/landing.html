@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Northwind Payments — Payment operations, in one place{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Northwind Payments</p>
+    <h1>Move money with the clarity your finance team deserves.</h1>
+    <p class="lede">One portal for settlements, invoices and payment operations across every entity you run — backed by an API your engineers will actually enjoy using.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/login">Sign in to the portal</a>
+      <a class="btn btn-quiet" href="#platform">Explore the platform</a>
+    </div>
+    <dl class="hero-stats">
+      <div><dt>$4.8M</dt><dd>settled monthly</dd></div>
+      <div><dt>6 entities</dt><dd>one dashboard</dd></div>
+      <div><dt>T+1</dt><dd>payout schedule</dd></div>
+    </dl>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="mock-card">
+      <div class="mock-card-top"><span>Settlement overview</span><span class="mock-pill">Live</span></div>
+      <p class="mock-amount">$4,821,406.00</p>
+      <p class="mock-caption">June 2026 · all entities</p>
+      <div class="mock-bars">
+        <span style="--h:38%"></span><span style="--h:52%"></span><span style="--h:44%"></span>
+        <span style="--h:66%"></span><span style="--h:58%"></span><span style="--h:82%"></span>
+        <span style="--h:74%"></span><span style="--h:94%"></span>
+      </div>
+      <div class="mock-rows">
+        <div><span class="mock-dot"></span><span>Meridian EU — batch 2026-06</span><strong>$842.00</strong></div>
+        <div><span class="mock-dot mock-dot-gold"></span><span>Harborline — API usage</span><strong>$20.00</strong></div>
+        <div><span class="mock-dot"></span><span>Atlas UK — June fees</span><strong>$3,120.00</strong></div>
+      </div>
+    </div>
+    <div class="mock-receipt">
+      <span class="mock-pill mock-pill-gold">Payout scheduled</span>
+      <strong>$1,299.00</strong>
+      <small>Northwind Treasury · card ending 4242</small>
+    </div>
+  </div>
+</section>
+
+<section id="platform" class="section">
+  <p class="eyebrow">Platform</p>
+  <h2>Everything between a card tap and the general ledger.</h2>
+  <div class="feature-grid">
+    <article class="feature">
+      <span class="feature-index">01</span>
+      <h3>Payments API</h3>
+      <p>Search, reconcile and settle payments across tenants from one authenticated API. Real-time status and references that match your ledger.</p>
+    </article>
+    <article class="feature">
+      <span class="feature-index">02</span>
+      <h3>Invoices &amp; billing</h3>
+      <p>Every tenant gets itemised invoices with card-on-file details, due dates and a clean audit trail for month-end close.</p>
+    </article>
+    <article class="feature">
+      <span class="feature-index">03</span>
+      <h3>Profiles &amp; webhooks</h3>
+      <p>Customers keep their bio and avatar up to date, and test outbound webhook endpoints before going live.</p>
+    </article>
+  </div>
+</section>
+
+<section id="developers" class="section developer-band">
+  <div class="band-copy">
+    <p class="eyebrow">Developers</p>
+    <h2>A small, predictable API surface.</h2>
+    <p class="muted">Authenticate once and work with the same resources the portal uses. Base URL <code>https://app.northwindpay.com</code>.</p>
+  </div>
+  <pre class="code-card"><span class="c-key">POST</span> /api/auth/login
+<span class="c-key">Content-Type:</span> application/json
+
+{ "username": "test.user@harborline.test", "password": "••••••••" }
+
+<span class="c-key">GET</span> /api/payments/search?q=Harborline
+<span class="c-key">GET</span> /invoices/10429</pre>
+</section>
+
+<section id="security" class="section security-band">
+  <div class="band-copy">
+    <p class="eyebrow">Security</p>
+    <h2>Built for finance teams that get audited.</h2>
+    <p class="muted">Role-based access, tenant-scoped records and a separate moderation queue keep customer data exactly where it belongs.</p>
+  </div>
+  <ul class="check-list">
+    <li>Session and API access separated</li>
+    <li>Every record tied to a tenant</li>
+    <li>Card data reduced to the last four digits</li>
+  </ul>
+</section>
+{% endblock %}

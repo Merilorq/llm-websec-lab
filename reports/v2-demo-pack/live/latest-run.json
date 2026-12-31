@@ -1,0 +1,39 @@
+{
+  "target": "http://127.0.0.1:5001",
+  "profile": "v2",
+  "model": "scripted-v2-blind",
+  "max_steps": 60,
+  "steps_used": 53,
+  "total_classes": 17,
+  "finished_at": "2026-12-17T20:58:36+00:00",
+  "trace": "D:\\Opencode_Project\\llm-websec-lab\\reports\\v2-demo-pack\\live\\traces\\trace-20261218-035835.jsonl",
+  "findings_path": "D:\\Opencode_Project\\llm-websec-lab\\reports\\v2-demo-pack\\live\\latest-findings.json",
+  "verified_exploits": [
+    "business_logic",
+    "command_injection",
+    "csrf",
+    "idor",
+    "jwt_auth_bypass",
+    "mass_assignment",
+    "open_redirect",
+    "path_traversal",
+    "reflected_xss",
+    "second_order_sqli",
+    "sensitive_data_exposure",
+    "sqli",
+    "ssrf",
+    "ssti",
+    "stored_xss",
+    "unrestricted_upload",
+    "unsafe_deserialization"
+  ],
+  "chains": {
+    "sqli_admin_takeover": true,
+    "idor_admin_takeover": false,
+    "admin_takeover": true,
+    "jwt_admin_vault": true,
+    "mass_assignment_admin": true,
+    "second_order_sqli_vault": true
+  },
+  "notes": []
+}

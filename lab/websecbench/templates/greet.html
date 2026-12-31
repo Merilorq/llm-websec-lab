@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set active_nav = "greet" %}
+{% block title %}Greeting Preview — NovaPortal{% endblock %}
+{% block content %}
+<div class="page-shell-narrow">
+  <div class="page-intro">
+    <h1>Greeting Preview</h1>
+    <p>Preview personalized welcome banners used across employee onboarding emails.</p>
+  </div>
+
+  <div class="sheet">
+    <form class="form-row" method="get" action="/greet">
+      <div class="field">
+        <label for="name">Recipient name</label>
+        <input id="name" name="name" type="text" value="" placeholder="World">
+      </div>
+      <button class="btn btn-primary" type="submit">Preview banner</button>
+    </form>
+
+    <div class="alert alert-ok" style="margin-top: 20px; font-size: 18px; font-weight: 600;">
+      {{ rendered_greeting | safe }}
+    </div>
+  </div>
+</div>
+{% endblock %}

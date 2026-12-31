@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Server: nginx/1.21.6 
+Date: Mon, 28 Dec 2026 07:26:48 GMT
+Content-Disposition: inline; filename=portal.css
+Content-Type: text/css; charset=utf-8
+Content-Length: 12591
+Last-Modified: Fri, 18 Dec 2026 08:10:31 GMT
+Cache-Control: no-cache
+ETag: "1797581431.7579808-12591-2176653917"
+Date: Mon, 28 Dec 2026 07:26:48 GMT
+Accept-Ranges: bytes
+Connection: close
+

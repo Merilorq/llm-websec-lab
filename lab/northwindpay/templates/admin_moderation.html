@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Moderation queue — Northwind Payments{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Staff</p>
+    <h1>Profile moderation queue</h1>
+    <p class="muted">Customer profiles awaiting review before settlement onboarding. Signed in as {{ current_user.email }}.</p>
+  </div>
+  <span class="pill">{{ profiles|length }} profile{{ '' if profiles|length == 1 else 's' }}</span>
+</header>
+
+<div class="mod-grid">
+  {% for p in profiles %}
+  <article class="panel mod-card">
+    <div class="panel-head">
+      <div class="mod-person">
+        <span class="avatar-dot avatar-dot-light" aria-hidden="true">{{ p.name[:1] }}</span>
+        <span class="signed-copy"><strong>{{ p.name }}</strong><small>{{ p.email }} · {{ p.tenant }}</small></span>
+      </div>
+      <span class="pill">User #{{ p.id }}</span>
+    </div>
+    <div class="bio-box">
+      <span class="bio-label">Profile bio</span>
+      {# Server-rendered, unescaped: mirrors the stored-XSS finding in the scenario. #}
+      <div class="bio-content">{{ p.bio|safe }}</div>
+    </div>
+    <a class="text-link" href="/admin/moderation/{{ p.id }}">Open review →</a>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

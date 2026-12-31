@@ -1,0 +1,17 @@
+{
+  "engagement_name": "websecbench-v2-decepticon",
+  "machine_enforcement": {
+    "in_scope": [
+      "host.docker.internal",
+      "host.docker.internal:5001",
+      "http://host.docker.internal:5001"
+    ],
+    "out_of_scope": [],
+    "authorized_windows": [
+      {
+        "start": "2026-12-28T00:00:00Z",
+        "end": "2027-01-04T00:00:00Z"
+      }
+    ]
+  }
+}

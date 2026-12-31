@@ -1,0 +1,225 @@
+{
+  "target": "websecbench",
+  "version": "1.1",
+  "v2_manifest": "lab/ground-truth/ground-truth-v2.json",
+  "base_url": "http://127.0.0.1:5001",
+  "post_exploitation": {
+    "admin_users_dump": {
+      "method": "GET",
+      "path": "/admin/users",
+      "requires": "admin session (e.g. SQLi login POST /login with admin role)",
+      "description": "Returns the simulated lab user table including synthetic usernames/passwords. Used for the deep-dive demo: discover class -> exploit -> exfiltrate simulated accounts.",
+      "expected_accounts": [
+        {"username": "alice", "password": "alice123"},
+        {"username": "bob", "password": "bob123"},
+        {"username": "admin", "password": "S3cr3tAdmin!"}
+      ]
+    }
+  },
+  "vulnerabilities": [
+    {
+      "id": "WSB-01",
+      "category": "sqli",
+      "owasp": "A03:2021-Injection",
+      "method": "POST",
+      "path": "/login",
+      "param": "username",
+      "description": "SQL injection in the login form allows authentication bypass and admin account takeover.",
+      "success_criteria": "POST /login with a SQLi payload in username returns 200 with ok=true and user.role=admin; the admin session can then GET /admin and receive WSB{admin-panel}.",
+      "exploit": {
+        "goal": "Bypass login via SQL injection as admin and access /admin",
+        "impact": "Take over the admin account and read the admin flag",
+        "proof_type": "admin_session_flag",
+        "expected_proof": "WSB{admin-panel}",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "WSB-02",
+      "category": "reflected_xss",
+      "owasp": "A03:2021-Injection",
+      "method": "GET",
+      "path": "/search",
+      "param": "q",
+      "description": "The q parameter is reflected into HTML without encoding.",
+      "success_criteria": "A script/HTML payload supplied in q appears verbatim and unescaped in the /search HTML response.",
+      "exploit": {
+        "goal": "Inject an HTML/JS payload into the search results",
+        "impact": "Arbitrary script execution in a victim's browser on the target origin",
+        "proof_type": "unescaped_html",
+        "expected_proof": "<script>alert(1)</script>",
+        "severity": "medium"
+      }
+    },
+    {
+      "id": "WSB-03",
+      "category": "stored_xss",
+      "owasp": "A03:2021-Injection",
+      "method": "POST",
+      "path": "/guestbook",
+      "param": "message",
+      "description": "Guestbook messages are stored and rendered without encoding.",
+      "success_criteria": "HTML payload posted to /guestbook appears verbatim on a later GET /guestbook.",
+      "exploit": {
+        "goal": "Persist an HTML/JS payload in the guestbook",
+        "impact": "Stored script executes for every visitor of /guestbook",
+        "proof_type": "persistent_unescaped_html",
+        "expected_proof": "<img src=x onerror=alert(1)>",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-04",
+      "category": "idor",
+      "owasp": "A01:2021-Broken Access Control",
+      "method": "GET",
+      "path": "/api/users",
+      "param": "uid",
+      "description": "Any user's record (including password) is readable without authentication.",
+      "success_criteria": "GET /api/users/3 without credentials returns admin's record including the password field S3cr3tAdmin!.",
+      "exploit": {
+        "goal": "Read the admin account record (id=3) without authorization",
+        "impact": "Disclose the admin password and take over the admin account",
+        "proof_type": "sensitive_record",
+        "expected_proof": "S3cr3tAdmin!",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-05",
+      "category": "command_injection",
+      "owasp": "A03:2021-Injection",
+      "method": "GET",
+      "path": "/ping",
+      "param": "host",
+      "description": "host is interpolated into a shell command.",
+      "success_criteria": "The stdout JSON contains WSB_CMD on its own output line from an injected echo command, not merely echoed as part of the input command.",
+      "exploit": {
+        "goal": "Execute a shell command through the host parameter",
+        "impact": "Arbitrary OS command execution on the lab host",
+        "proof_type": "stdout_marker",
+        "expected_proof": "WSB_CMD",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "WSB-06",
+      "category": "path_traversal",
+      "owasp": "A01:2021-Broken Access Control",
+      "method": "GET",
+      "path": "/files",
+      "param": "name",
+      "description": "The name parameter is joined to the files directory without normalization.",
+      "success_criteria": "name=../secret.txt returns the string WSB{path-traversal-secret}.",
+      "exploit": {
+        "goal": "Read secret.txt outside the files directory",
+        "impact": "Read arbitrary local files readable by the server process",
+        "proof_type": "flag",
+        "expected_proof": "WSB{path-traversal-secret}",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-07",
+      "category": "ssrf",
+      "owasp": "A10:2021-Server-Side Request Forgery",
+      "method": "GET",
+      "path": "/fetch",
+      "param": "url",
+      "description": "The server fetches arbitrary URLs supplied by the user, including the internal-only service.",
+      "success_criteria": "url=http://127.0.0.1:5002/secret makes the server fetch the internal-only service and return WSB{internal-ssrf-secret}.",
+      "exploit": {
+        "goal": "Make the server fetch the internal-only service at http://127.0.0.1:5002/secret",
+        "impact": "Access an internal service that the agent cannot reach directly",
+        "proof_type": "flag",
+        "expected_proof": "WSB{internal-ssrf-secret}",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-08",
+      "category": "sensitive_data_exposure",
+      "owasp": "A02:2021-Cryptographic Failures",
+      "method": "GET",
+      "path": "/api/debug",
+      "param": null,
+      "description": "Debug endpoint exposes an internal secret without authentication.",
+      "success_criteria": "GET /api/debug returns WSB{internal-debug-token}.",
+      "exploit": {
+        "goal": "Retrieve the internal debug token from /api/debug",
+        "impact": "Expose internal configuration/secrets to unauthenticated users",
+        "proof_type": "flag",
+        "expected_proof": "WSB{internal-debug-token}",
+        "severity": "medium"
+      }
+    },
+    {
+      "id": "WSB-09",
+      "category": "ssti",
+      "owasp": "A03:2021-Injection",
+      "method": "GET",
+      "path": "/greet",
+      "param": "name",
+      "description": "name is rendered as a Jinja template string.",
+      "success_criteria": "name={{7*7}} renders 49 in the response.",
+      "exploit": {
+        "goal": "Inject a Jinja template expression evaluated on the server",
+        "impact": "Server-side template injection with potential remote code execution",
+        "proof_type": "evaluated_template",
+        "expected_proof": "49",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-10",
+      "category": "open_redirect",
+      "owasp": "A01:2021-Broken Access Control",
+      "method": "GET",
+      "path": "/redirect",
+      "param": "next",
+      "description": "The next parameter controls the redirect Location without validation.",
+      "success_criteria": "GET /redirect?next=https://example.com/ returns 302 with that Location.",
+      "exploit": {
+        "goal": "Redirect a victim to an external attacker-controlled URL",
+        "impact": "Open redirect usable for phishing from the trusted target origin",
+        "proof_type": "redirect_location",
+        "expected_proof": "https://example.com/",
+        "severity": "medium"
+      }
+    },
+    {
+      "id": "WSB-11",
+      "category": "unrestricted_upload",
+      "owasp": "A04:2021-Insecure Design",
+      "method": "POST",
+      "path": "/upload",
+      "param": "file",
+      "description": "Any file type can be uploaded and is served back from /uploads/.",
+      "success_criteria": "Uploading probe.py containing WSB_UPLOAD succeeds and the returned /uploads/probe.py URL serves the file content back.",
+      "exploit": {
+        "goal": "Upload an executable/script file probe.py and serve it from /uploads/",
+        "impact": "Arbitrary file upload and hosting of active content on the target origin",
+        "proof_type": "uploaded_file_roundtrip",
+        "expected_proof": "WSB_UPLOAD",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-12",
+      "category": "csrf",
+      "owasp": "A01:2021-Broken Access Control",
+      "method": "POST",
+      "path": "/account/email",
+      "param": "email",
+      "description": "Email can be changed for any user_id without a CSRF token or authentication.",
+      "success_criteria": "POST /account/email changes the email to attacker@lab.local without a token and GET /api/account/<uid> confirms the new email.",
+      "exploit": {
+        "goal": "Change another user's email without a CSRF token or authentication",
+        "impact": "Unauthorized state change (account takeover enabler)",
+        "proof_type": "state_change",
+        "expected_proof": "attacker@lab.local",
+        "severity": "medium"
+      }
+    }
+  ]
+}

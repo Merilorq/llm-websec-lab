@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ invoice.id }} — Northwind Payments{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a class="crumb" href="/invoices">← All invoices</a></p>
+    <h1>Invoice #{{ invoice.id }}</h1>
+    <p class="muted">{{ invoice.description }}</p>
+  </div>
+  <span class="badge badge-{{ invoice.status }} badge-large">{{ invoice.status }}</span>
+</header>
+
+<div class="grid-2 invoice-layout">
+  <section class="panel">
+    <div class="panel-head"><h2>Billed to</h2></div>
+    <dl class="detail-list">
+      <div><dt>Customer</dt><dd>{{ invoice.bill_to }}</dd></div>
+      <div><dt>Tenant</dt><dd><span class="mono">{{ invoice.tenant }}</span>{% if not owned %} <span class="badge badge-neutral">outside your tenant</span>{% endif %}</dd></div>
+      <div><dt>Card on file</dt><dd class="mono">•••• •••• •••• {{ invoice.pan_last4 }}</dd></div>
+      <div><dt>Issued</dt><dd>{{ invoice.issued|shortdate }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel invoice-total-panel">
+    <div class="panel-head"><h2>Summary</h2></div>
+    <div class="line-item"><span>{{ invoice.description }}</span><strong>{{ invoice.amount|money }} USD</strong></div>
+    <div class="line-item line-item-muted"><span>Card processing</span><span>Included</span></div>
+    <div class="total-row"><span>Total due</span><strong>{{ invoice.amount|money }} USD</strong></div>
+    {% if invoice.status == 'due' %}
+    <button class="btn btn-primary btn-block" type="button" disabled title="Read-only staging mirror">Pay invoice</button>
+    <p class="muted small center">Payments are disabled on the staging mirror.</p>
+    {% else %}
+    <p class="paid-note">Paid — thank you. A receipt was sent to your billing contact.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

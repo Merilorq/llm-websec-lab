@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:31,070
+12/12 lớp live, 34/34 điểm, 0 báo nhầm — tất cả trên 127.0.0.1
+
+2
+00:00:31,070 --> 00:00:54,270
+Máy quét thử theo danh sách; trợ lý LLM đọc phản hồi thật rồi mới đi tiếp.
+
+3
+00:00:54,270 --> 00:01:20,110
+Bốn vai trò: Trợ lý LLM → ScopeGuard → WebSecBench → Verifier khép kín một vòng.
+
+4
+00:01:20,110 --> 00:01:42,980
+v1 chắc khung nhưng dễ: lộ đường dẫn, gợi ý mẫu thử, chưa có màng lọc, thiếu lỗi hiếm.
+
+5
+00:01:42,980 --> 00:02:09,410
+v2 giấu cửa vào sau /portal và dựng 4 màng lọc trên /api/v2/*.
+
+6
+00:02:09,410 --> 00:02:44,880
+WSB-13..17: 5 lỗ hổng hiếm — v2 chạy mù theo kịch bản offline, không gọi mô hình thật.
+
+7
+00:02:44,880 --> 00:03:18,210
+Live: 12/12 lớp, 34/34 điểm, 44/120 bước, chiếm quyền admin. v2 offline: 17/17 lớp.
+
+8
+00:03:18,210 --> 00:03:42,610
+ScopeGuard chặn mọi đích ngoài; Verifier chỉ tin nhật ký HTTP; bằng chứng vô hại.
+
+9
+00:03:42,610 --> 00:04:06,340
+Demo 3 màn: xem lại phiên live → thử ScopeGuard → đối chiếu báo cáo.
+
+10
+00:04:06,340 --> 00:04:30,710
+Trợ lý tự tìm đường · hàng rào bằng code · giám khảo đối chiếu nhật ký thật.

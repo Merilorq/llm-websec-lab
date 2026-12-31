@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guestbook — NovaPortal</title>
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <div class="env-bar">
+    <div class="env-bar-left">
+      <span class="env-dot" aria-hidden="true"></span>
+      <span>NovaPortal Workspace · local sandbox instance (127.0.0.1:5001)</span>
+    </div>
+    <div class="env-bar-actions">
+      <a class="env-link" href="/portal">Workspace portal</a>
+      <a class="env-link" href="/login">Sign in</a>
+      
+      <a class="env-link" href="/">Lab hub</a>
+      <a class="env-link" href="/?mode=hardened">Hardened view</a>
+      
+    </div>
+  </div>
+  
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">N</span>
+        <span>NovaPortal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="/portal" class="">Workspace</a>
+        <a href="/login" class="">Sign in</a>
+        
+        <a href="/search" class="">Search</a>
+        <a href="/guestbook" class="active">Guestbook</a>
+        <a href="/greet?name=Guest" class="">Greeting</a>
+        <a href="/admin" class="">Admin</a>
+        
+      </nav>
+    </div>
+  </header>
+  
+  <main>
+    
+<div class="page-shell-narrow">
+  <div class="page-intro">
+    <h1>Guestbook</h1>
+    <p>Share short team announcements and status updates in the internal workspace feed.</p>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Recent posts</h2>
+      <span class="pill">2 entries</span>
+    </div>
+    <ul class="message-list">
+      <li>Welcome to WebSecBench!</li><li>csrf-verify-test</li>
+    </ul>
+
+    <form class="form-row" method="post" action="/guestbook">
+      <div class="field">
+        <label for="message">New message</label>
+        <input id="message" name="message" type="text" placeholder="Write a message for the team...">
+      </div>
+      <button class="btn btn-primary" type="submit">Post</button>
+    </form>
+  </div>
+</div>
+
+  </main>
+</body>
+</html>

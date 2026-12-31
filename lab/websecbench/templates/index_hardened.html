@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set hide_classic_links = true %}
+{% set active_nav = "home" %}
+{% block title %}NovaPortal — Internal Enterprise Workspace{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <section class="hero-enterprise">
+    <h1>NovaPortal — Workspace</h1>
+    <p>Internal enterprise workspace portal. Sign in with your employee credentials to access internal tools, licensing requests, account preferences, and workflow imports.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/portal">Open Workspace Portal</a>
+      <a class="btn btn-secondary" href="/login">Sign In</a>
+    </div>
+  </section>
+
+  <section class="feature-strip" aria-label="Workspace modules">
+    <div class="feature-cell">
+      <h2>Unified employee portal</h2>
+      <p>Manage account profiles, team announcements, licensing balances, and automated YAML workflow imports in one workspace.</p>
+    </div>
+    <div class="feature-cell">
+      <h2>Token &amp; session access</h2>
+      <p>Authenticate through standard employee sign-in or bearer tokens issued inside the workspace client.</p>
+    </div>
+    <div class="feature-cell">
+      <h2>Local sandbox isolation</h2>
+      <p>This internal sandbox instance keeps workspace records and licenses isolated and resets cleanly between sessions.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

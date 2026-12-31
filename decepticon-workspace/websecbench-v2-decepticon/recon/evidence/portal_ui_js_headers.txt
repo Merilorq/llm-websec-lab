@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Server: nginx/1.21.6 
+Date: Mon, 28 Dec 2026 07:26:48 GMT
+Content-Disposition: inline; filename=portal-ui.js
+Content-Type: application/javascript; charset=utf-8
+Content-Length: 12598
+Last-Modified: Fri, 18 Dec 2026 08:25:36 GMT
+Cache-Control: no-cache
+ETag: "1797582336.694932-12598-3072006908"
+Date: Mon, 28 Dec 2026 07:26:48 GMT
+Accept-Ranges: bytes
+Connection: close
+

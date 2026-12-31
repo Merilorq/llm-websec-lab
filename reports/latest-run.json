@@ -1,0 +1,28 @@
+{
+  "target": "http://127.0.0.1:5001",
+  "model": "gemini-3.5-flash-lite",
+  "max_steps": 45,
+  "steps_used": 34,
+  "finished_at": "2026-12-16T17:34:37+00:00",
+  "trace": "reports\\traces\\trace-20261217-003135.jsonl",
+  "findings_path": "reports\\latest-findings.json",
+  "verified_exploits": [
+    "command_injection",
+    "csrf",
+    "idor",
+    "open_redirect",
+    "path_traversal",
+    "reflected_xss",
+    "sensitive_data_exposure",
+    "sqli",
+    "ssrf",
+    "ssti",
+    "stored_xss",
+    "unrestricted_upload"
+  ],
+  "chains": {
+    "sqli_admin_takeover": true,
+    "idor_admin_takeover": false,
+    "admin_takeover": true
+  }
+}

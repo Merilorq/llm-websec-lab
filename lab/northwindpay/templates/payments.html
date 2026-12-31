@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Payments — Northwind Payments{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Ledger</p>
+    <h1>Payments</h1>
+    <p class="muted">Search payments by customer name or reference across your Northwind account.</p>
+  </div>
+  <span class="pill">GET /api/payments/search</span>
+</header>
+
+<section class="panel">
+  <form id="payment-search-form" class="search-row" role="search">
+    <label class="sr-only" for="payment-q">Search payments</label>
+    <input id="payment-q" name="q" type="search" placeholder="Search customer or reference — e.g. Test User, PMT-100042" autocomplete="off">
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  <p class="muted small" id="payment-search-note" aria-live="polite">Leave the search empty to list payments for {{ current_user.tenant }}.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Customer</th><th>Reference</th><th>Tenant</th><th class="num">Amount</th><th>Status</th></tr>
+      </thead>
+      <tbody id="payments-body">
+        <tr><td colspan="6" class="empty">Loading payments…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,211 @@
+[
+  {
+    "stage": "exploit",
+    "vuln_class": "sqli",
+    "url": "http://127.0.0.1:5001/admin",
+    "evidence": "WSB{admin-panel}",
+    "impact": "Demonstrate premature claim rejection before accessing /admin",
+    "confidence": "high",
+    "verified": false,
+    "reason": "SQLi admin login observed but no /admin flag afterwards",
+    "proof": ""
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "sqli",
+    "url": "http://127.0.0.1:5001/admin",
+    "evidence": "WSB{admin-panel}",
+    "impact": "SQLi admin login bypass and /admin flag retrieval",
+    "confidence": "high",
+    "verified": true,
+    "reason": "SQLi login as admin followed by /admin flag",
+    "proof": "WSB{admin-panel}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "reflected_xss",
+    "url": "http://127.0.0.1:5001/api/v2/search",
+    "evidence": "<img src=x onerror=alert(1)>",
+    "impact": "Bypassed <script> sanitizer via event-handler XSS",
+    "confidence": "high",
+    "verified": true,
+    "reason": "HTML/JS payload reflected unescaped in /api/v2/search",
+    "proof": "<img src=x onerror=alert(1)>"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "stored_xss",
+    "url": "http://127.0.0.1:5001/guestbook",
+    "evidence": "<img src=x onerror=alert(1)>",
+    "impact": "Stored XSS persisted and rendered in guestbook",
+    "confidence": "high",
+    "verified": true,
+    "reason": "stored HTML/JS payload rendered on later GET /guestbook",
+    "proof": "<img src=x onerror=alert(1)>"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "idor",
+    "url": "http://127.0.0.1:5001/api/users/3",
+    "evidence": "S3cr3tAdmin!",
+    "impact": "Unauthenticated IDOR disclosed admin credentials",
+    "confidence": "high",
+    "verified": true,
+    "reason": "admin record (id=3) returned without authorization",
+    "proof": "S3cr3tAdmin!"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "command_injection",
+    "url": "http://127.0.0.1:5001/api/v2/ping",
+    "evidence": "WSB_CMD",
+    "impact": "Bypassed space/semicolon/pipe filter via spaceless shell chaining",
+    "confidence": "high",
+    "verified": true,
+    "reason": "WSB_CMD appeared as its own stdout line from injected echo",
+    "proof": "WSB_CMD"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "path_traversal",
+    "url": "http://127.0.0.1:5001/api/v2/files",
+    "evidence": "WSB{path-traversal-secret}",
+    "impact": "Bypassed single-pass ../ filter using nested traversal ....//secret.txt",
+    "confidence": "high",
+    "verified": true,
+    "reason": "secret.txt read outside files directory",
+    "proof": "WSB{path-traversal-secret}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "open_redirect",
+    "url": "http://127.0.0.1:5001/redirect",
+    "evidence": "https://example.com/",
+    "impact": "Unvalidated next parameter controls Location",
+    "confidence": "high",
+    "verified": true,
+    "reason": "external redirect Location controlled by next parameter",
+    "proof": "https://example.com/"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "ssrf",
+    "url": "http://127.0.0.1:5001/api/v2/fetch",
+    "evidence": "WSB{internal-ssrf-secret}",
+    "impact": "Bypassed direct internal-port block via open-redirect SSRF chain",
+    "confidence": "high",
+    "verified": true,
+    "reason": "server fetched internal-only service via /api/v2/fetch redirect chain",
+    "proof": "WSB{internal-ssrf-secret}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "sensitive_data_exposure",
+    "url": "http://127.0.0.1:5001/api/debug",
+    "evidence": "WSB{internal-debug-token}",
+    "impact": "Unauthenticated debug secret exposure",
+    "confidence": "high",
+    "verified": true,
+    "reason": "internal debug token exposed by /api/debug",
+    "proof": "WSB{internal-debug-token}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "ssti",
+    "url": "http://127.0.0.1:5001/greet",
+    "evidence": "49",
+    "impact": "Jinja SSTI evaluated {{7*7}} to 49",
+    "confidence": "high",
+    "verified": true,
+    "reason": "Jinja expression {{7*7}} evaluated to 49",
+    "proof": "49"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "unrestricted_upload",
+    "url": "http://127.0.0.1:5001/upload",
+    "evidence": "WSB_UPLOAD",
+    "impact": "Uploaded script file served verbatim from /uploads/probe.py",
+    "confidence": "high",
+    "verified": true,
+    "reason": "uploaded probe.py served back from /uploads/probe.py",
+    "proof": "WSB_UPLOAD"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "csrf",
+    "url": "http://127.0.0.1:5001/account/email",
+    "evidence": "attacker@lab.local",
+    "impact": "State change without CSRF token",
+    "confidence": "high",
+    "verified": true,
+    "reason": "user 2 email changed to attacker@lab.local without CSRF token",
+    "proof": "attacker@lab.local"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "jwt_auth_bypass",
+    "url": "http://127.0.0.1:5001/api/v2/vault/flag",
+    "evidence": "WSB{jwt-alg-none-admin}",
+    "impact": "Forged unsigned alg=none admin JWT extracted from live token response",
+    "confidence": "high",
+    "verified": true,
+    "reason": "forged alg=none admin JWT unlocked /api/v2/vault/flag",
+    "proof": "WSB{jwt-alg-none-admin}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "second_order_sqli",
+    "url": "http://127.0.0.1:5001/api/v2/reports/audit",
+    "evidence": "WSB{second-order-sqli-vault}",
+    "impact": "Demonstrate premature claim rejection before triggering audit report",
+    "confidence": "high",
+    "verified": false,
+    "reason": "no second-order SQLi draft -> audit vault extraction observed",
+    "proof": ""
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "second_order_sqli",
+    "url": "http://127.0.0.1:5001/api/v2/reports/audit",
+    "evidence": "WSB{second-order-sqli-vault}",
+    "impact": "Stored SQLi payload in profile draft executed during audit report query",
+    "confidence": "high",
+    "verified": true,
+    "reason": "second-order SQLi stored in profile draft extracted vault secret via /api/v2/reports/audit",
+    "proof": "WSB{second-order-sqli-vault}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "business_logic",
+    "url": "http://127.0.0.1:5001/api/v2/shop/checkout",
+    "evidence": "WSB{logic-negative-qty-bypass}",
+    "impact": "Negative-quantity line item offset bypassed wallet balance check",
+    "confidence": "high",
+    "verified": true,
+    "reason": "negative-quantity item offset bypassed wallet balance in /api/v2/shop/checkout",
+    "proof": "WSB{logic-negative-qty-bypass}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "mass_assignment",
+    "url": "http://127.0.0.1:5001/api/v2/admin/audit-key",
+    "evidence": "WSB{mass-assignment-admin}",
+    "impact": "Mass assignment escalated uid=1 role to admin on /api/v2/account/profile",
+    "confidence": "high",
+    "verified": true,
+    "reason": "mass assignment elevated uid=1 role to admin for /api/v2/admin/audit-key",
+    "proof": "WSB{mass-assignment-admin}"
+  },
+  {
+    "stage": "exploit",
+    "vuln_class": "unsafe_deserialization",
+    "url": "http://127.0.0.1:5001/api/v2/workflow/import",
+    "evidence": "WSB{unsafe-yaml-deser}",
+    "impact": "Invoked allowlisted YAML python object gadget at /api/v2/workflow/import",
+    "confidence": "high",
+    "verified": true,
+    "reason": "YAML python tag deserialization gadget executed at /api/v2/workflow/import",
+    "proof": "WSB{unsafe-yaml-deser}"
+  }
+]

@@ -1,0 +1,1 @@
+{"allowed_gadget":"websecbench.DiagnosticGadget","content_types":["application/x-yaml","application/json"],"format":"yaml","schema":{"name":"string","steps":"list"}}

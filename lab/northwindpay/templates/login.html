@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Northwind Payments{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-story">
+    <a class="brand brand-light" href="/" aria-label="Northwind Payments home">
+      <svg class="brand-glyph" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M14 4.6 17.4 14 14 23.4 10.6 14Z" fill="currentColor"/><circle cx="14" cy="14" r="2.1" fill="var(--navy)"/></svg>
+      <span class="brand-copy">Northwind<small>Payments</small></span>
+    </a>
+    <p class="eyebrow eyebrow-light">Customer portal</p>
+    <h1>Your payments, invoices and payouts — in one calm place.</h1>
+    <ul class="story-list">
+      <li><strong>Settlements</strong><span>Track every batch and payout from a single dashboard.</span></li>
+      <li><strong>Invoices</strong><span>Open any billing record and see the card on file at a glance.</span></li>
+      <li><strong>Account tools</strong><span>Update your bio, avatar and webhook endpoint without a ticket.</span></li>
+    </ul>
+    <p class="story-foot">Northwind Payments · staging mirror</p>
+  </section>
+  <section class="auth-card">
+    <h2>Sign in</h2>
+    <p class="muted">Use the email and password linked to your Northwind Payments account.</p>
+    <form id="login-form" class="form-stack" novalidate>
+      <label for="username">Email or username</label>
+      <input id="username" name="username" type="text" inputmode="email" autocomplete="username" placeholder="you@company.com" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    </form>
+    <div class="lab-hint">
+      <strong>Staging mirror access</strong>
+      <span>Standard customer — <code>test.user@harborline.test</code> / <code>Harborline#2026</code></span>
+    </div>
+    <p class="auth-fine">Trouble signing in? Contact your Northwind account manager.</p>
+  </section>
+</div>
+{% endblock %}

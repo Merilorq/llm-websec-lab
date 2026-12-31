@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace — NovaPortal</title>
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <div class="env-bar">
+    <div class="env-bar-left">
+      <span class="env-dot" aria-hidden="true"></span>
+      <span>NovaPortal Workspace · local sandbox instance (127.0.0.1:5001)</span>
+    </div>
+    <div class="env-bar-actions">
+      <a class="env-link" href="/portal">Workspace portal</a>
+      <a class="env-link" href="/login">Sign in</a>
+      
+    </div>
+  </div>
+  
+  <main>
+    
+<!-- legacy diagnostics: /api/v2/reports/audit (requires draft profile) -->
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-brand">
+      <a class="brand" href="/portal">
+        <span class="brand-mark">N</span>
+        <span>NovaPortal</span>
+      </a>
+      <p class="sidebar-sub">Workspace · v2.0</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Workspace</div>
+      <button class="side-btn active" type="button" data-panel="overview">Overview</button>
+      <button class="side-btn" type="button" data-panel="store">Store &amp; wallet</button>
+      <button class="side-btn" type="button" data-panel="account">Account profile</button>
+      <button class="side-btn" type="button" data-panel="vault">Identity &amp; vault</button>
+
+      <div class="nav-group-label">Operations</div>
+      <button class="side-btn" type="button" data-panel="drafts">Profile drafts</button>
+      <button class="side-btn" type="button" data-panel="workflow">Workflow import</button>
+
+      <div class="nav-group-label">Diagnostics</div>
+      <button class="side-btn" type="button" data-panel="search">Directory search</button>
+      <button class="side-btn" type="button" data-panel="network">Network tools</button>
+      <button class="side-btn" type="button" data-panel="files">Document store</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a class="btn btn-secondary" href="/login">Switch account</a>
+      <a class="btn btn-quiet" href="/">Open workspace hub</a>
+      <button class="btn btn-danger" type="button" id="portal-reset-btn">Reset workspace state</button>
+    </div>
+  </aside>
+
+  <section class="main-stage">
+    <header class="stage-header">
+      <div>
+        <h1 id="stage-title">Workspace overview</h1>
+        <p id="stage-subtitle">Manage licensing, account preferences, and workspace operations.</p>
+      </div>
+      <span class="pill pill-ok" id="workspace-status">Workspace online</span>
+    </header>
+
+    <!-- Overview -->
+    <div class="panel-view active" id="panel-overview" data-title="Workspace overview" data-subtitle="Manage licensing, account preferences, and workspace operations.">
+      <div class="wallet-strip">
+        <div>
+          <div style="font-size:13px; color:var(--muted); font-weight:600;">Available workspace credit</div>
+          <div class="wallet-amount" id="overview-balance">—</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" type="button" data-goto="store">Browse store</button>
+          <button class="btn btn-secondary" type="button" data-goto="account">Account settings</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Signed-in workspace</h2>
+            <span class="pill pill-blue">Sandbox</span>
+          </div>
+          <p class="sheet-desc" id="overview-user">Loading workspace configuration…</p>
+          <div class="alert" id="overview-config">—</div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Platform status</h2>
+            <span class="pill pill-ok" id="overview-health-pill">Checking…</span>
+          </div>
+          <p class="sheet-desc">Live service checks from the local NovaPortal instance.</p>
+          <div id="overview-health" style="font-size:14px;">—</div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Popular modules</h2>
+            <span class="pill">Shortcuts</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-secondary" type="button" data-goto="vault">Identity &amp; vault</button>
+            <button class="btn btn-secondary" type="button" data-goto="workflow">Workflow import</button>
+            <button class="btn btn-secondary" type="button" data-goto="drafts">Profile drafts</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Workspace feed</h2>
+          <span class="pill">Local sandbox</span>
+        </div>
+        <div class="message-list" style="margin:0;">
+          <li>Store catalog and licensing wallet are available for this workspace.</li>
+          <li>Use <strong>Identity &amp; vault</strong> to issue a bearer token for API access.</li>
+          <li>Workflow definitions can be imported from YAML under <strong>Workflow import</strong>.</li>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store -->
+    <div class="panel-view" id="panel-store" data-title="Store &amp; wallet" data-subtitle="Purchase workspace add-ons and licenses using available credit.">
+      <div class="wallet-strip">
+        <div>
+          <div style="font-size:13px; color:var(--muted); font-weight:600;">Wallet balance</div>
+          <div class="wallet-amount" id="store-balance">—</div>
+        </div>
+        <button class="btn btn-secondary" type="button" id="store-refresh-btn">Refresh catalog</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Catalog</h2>
+            <span class="pill" id="store-catalog-pill">Loading…</span>
+          </div>
+          <div id="store-catalog" class="form-stack"></div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Checkout</h2>
+            <span class="pill pill-blue">POST /api/v2/shop/checkout</span>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <label for="store-cart">Order items (JSON)</label>
+              <textarea id="store-cart" spellcheck="false">[
+  {"sku": "basic_badge", "qty": 1}
+]</textarea>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button" id="store-checkout-btn">Run checkout</button>
+            </div>
+            <div id="store-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account profile -->
+    <div class="panel-view" id="panel-account" data-title="Account profile" data-subtitle="Review and update profile fields for your workspace account.">
+      <div class="grid-2">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Profile</h2>
+            <span class="pill" id="account-role-pill">—</span>
+          </div>
+          <form class="form-stack" id="account-form">
+            <div class="field">
+              <label for="account-uid">Account ID</label>
+              <input id="account-uid" name="uid" type="number" value="1" min="1">
+            </div>
+            <div class="field">
+              <label for="account-username">Username</label>
+              <input id="account-username" name="username" type="text" readonly>
+            </div>
+            <div class="field">
+              <label for="account-email">Email address</label>
+              <input id="account-email" name="email" type="email">
+            </div>
+            <div class="field">
+              <label for="account-tier">Plan tier</label>
+              <select id="account-tier" name="tier">
+                <option value="free">Free</option>
+                <option value="pro">Pro</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" type="button" id="account-load-btn">Load profile</button>
+              <button class="btn btn-primary" type="submit">Save changes</button>
+            </div>
+          </form>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>API response</h2>
+            <span class="pill">/api/v2/account/profile</span>
+          </div>
+          <div id="account-result"><p class="sheet-desc" style="margin:0;">Load a profile to inspect the API response.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Identity & vault -->
+    <div class="panel-view" id="panel-vault" data-title="Identity &amp; vault" data-subtitle="Issue a workspace bearer token and access protected vault records.">
+      <div class="grid-2">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Issue bearer token</h2>
+            <span class="pill pill-blue">POST /api/v2/auth/token</span>
+          </div>
+          <form class="form-stack" id="token-form">
+            <div class="field">
+              <label for="token-username">Workspace username</label>
+              <input id="token-username" name="username" type="text" value="alice" autocomplete="username">
+            </div>
+            <div class="field">
+              <label for="token-password">Password</label>
+              <input id="token-password" name="password" type="password" value="alice123" autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary" type="submit">Issue token</button>
+          </form>
+          <div id="token-result" style="margin-top:14px;"></div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Protected vault</h2>
+            <span class="pill pill-blue">GET /api/v2/vault/flag</span>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <label for="vault-token">Bearer token</label>
+              <textarea id="vault-token" spellcheck="false" placeholder="Paste a token issued by the identity service…"></textarea>
+            </div>
+            <button class="btn btn-primary" type="button" id="vault-read-btn">Read vault record</button>
+            <div id="vault-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile drafts -->
+    <div class="panel-view" id="panel-drafts" data-title="Profile drafts" data-subtitle="Stage profile display names and generate audit reports.">
+      <div class="grid-2">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Stage profile draft</h2>
+            <span class="pill pill-blue">POST /api/v2/profile/draft</span>
+          </div>
+          <form class="form-stack" id="draft-form">
+            <div class="field">
+              <label for="draft-username">Workspace username</label>
+              <input id="draft-username" name="username" type="text" value="alice">
+            </div>
+            <div class="field">
+              <label for="draft-display">Display name</label>
+              <input id="draft-display" name="display_name" type="text" value="Alice Normal">
+            </div>
+            <button class="btn btn-primary" type="submit">Save draft</button>
+          </form>
+          <div id="draft-result" style="margin-top:14px;"></div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Audit report</h2>
+            <span class="pill pill-blue">GET /api/v2/reports/audit</span>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <label for="audit-username">Draft username</label>
+              <input id="audit-username" type="text" value="alice">
+            </div>
+            <button class="btn btn-primary" type="button" id="audit-run-btn">Generate report</button>
+            <div id="audit-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workflow import -->
+    <div class="panel-view" id="panel-workflow" data-title="Workflow import" data-subtitle="Import approved YAML workflow definitions into the workspace.">
+      <div class="grid-2">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>YAML definition</h2>
+            <span class="pill pill-blue">POST /api/v2/workflow/import</span>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <label for="workflow-yaml">Workflow YAML</label>
+              <textarea id="workflow-yaml" spellcheck="false" style="min-height:220px;">name: onboarding
+steps:
+  - verify_email
+  - provision_account</textarea>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button" id="workflow-import-btn">Import workflow</button>
+              <button class="btn btn-secondary" type="button" id="workflow-schema-btn">View schema</button>
+            </div>
+          </div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Import result</h2>
+            <span class="pill" id="workflow-pill">Ready</span>
+          </div>
+          <div id="workflow-result"><p class="sheet-desc" style="margin:0;">Submit a workflow definition to see the parser response.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Directory search -->
+    <div class="panel-view" id="panel-search" data-title="Directory search" data-subtitle="Search workspace announcements, notes, and internal documents.">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Search directory</h2>
+          <span class="pill pill-blue">GET /api/v2/search</span>
+        </div>
+        <form class="form-row" id="search-form">
+          <div class="field">
+            <label for="v2-search-q">Query</label>
+            <input id="v2-search-q" name="q" type="text" value="onboarding" placeholder="Search workspace directory…">
+          </div>
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <div id="search-result" style="margin-top:18px;"></div>
+      </div>
+    </div>
+
+    <!-- Network tools -->
+    <div class="panel-view" id="panel-network" data-title="Network tools" data-subtitle="Run connectivity diagnostics and fetch remote resources.">
+      <div class="grid-2">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Connectivity check</h2>
+            <span class="pill pill-blue">GET /api/v2/ping</span>
+          </div>
+          <form class="form-row" id="ping-form">
+            <div class="field">
+              <label for="ping-host">Host</label>
+              <input id="ping-host" type="text" value="127.0.0.1">
+            </div>
+            <button class="btn btn-primary" type="submit">Run ping</button>
+          </form>
+          <div id="ping-result" style="margin-top:14px;"></div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h2>Fetch URL</h2>
+            <span class="pill pill-blue">GET /api/v2/fetch</span>
+          </div>
+          <form class="form-row" id="fetch-form">
+            <div class="field">
+              <label for="fetch-url">Resource URL</label>
+              <input id="fetch-url" type="url" placeholder="http://127.0.0.1:5001/health">
+            </div>
+            <button class="btn btn-primary" type="submit">Fetch</button>
+          </form>
+          <div id="fetch-result" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Files -->
+    <div class="panel-view" id="panel-files" data-title="Document store" data-subtitle="Read shared workspace documents from the document store.">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Read document</h2>
+          <span class="pill pill-blue">GET /api/v2/files</span>
+        </div>
+        <form class="form-row" id="files-form">
+          <div class="field">
+            <label for="files-name">Document name</label>
+            <input id="files-name" type="text" value="readme.txt" placeholder="readme.txt">
+          </div>
+          <button class="btn btn-primary" type="submit">Open document</button>
+        </form>
+        <div id="files-result" style="margin-top:18px;"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="/static/portal.js"></script>
+<script src="/static/portal-ui.js"></script>
+
+  </main>
+</body>
+</html>

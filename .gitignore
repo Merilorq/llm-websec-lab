@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+*.tmp
+
+# Runtime / generated lab artifacts
+lab/websecbench/uploads/
+reports/traces/
+reports/latest-findings.json
+reports/latest-report.md
+reports/demo-pack/live/
+reports/live-session/
+
+# Heavy media & raw capture workspaces (kept locally, excluded from GitHub)
+*.mp4
+*.webm
+deliverables/decepticon_shots/
+deliverables/remake/
+deliverables/ppt_workspace/
+
+# Decepticon internal session scratch logs
+decepticon-workspace/**/.scratch/
+decepticon-workspace/**/.sessions/

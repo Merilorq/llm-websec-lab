@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; bio — Northwind Payments{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Account</p>
+    <h1>Profile &amp; bio</h1>
+    <p class="muted">Keep your account details current. Your bio is shown to moderators during account reviews.</p>
+  </div>
+</header>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Account details</h2><span class="pill">User #{{ current_user.id }}</span></div>
+    <dl class="detail-list">
+      <div><dt>Name</dt><dd>{{ current_user.name }}</dd></div>
+      <div><dt>Email</dt><dd>{{ current_user.email }}</dd></div>
+      <div><dt>Tenant</dt><dd class="mono">{{ current_user.tenant }}</dd></div>
+      <div><dt>Role</dt><dd>{{ current_user.role }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Avatar</h2><span class="pill">POST /upload</span></div>
+    <div class="avatar-row">
+      {% if current_user.avatar %}
+      <img class="avatar-preview" src="{{ current_user.avatar }}" alt="Current avatar">
+      {% else %}
+      <span class="avatar-placeholder" aria-hidden="true">{{ current_user.name[:1] }}</span>
+      {% endif %}
+      <div>
+        <p class="muted small">Shown on your profile and in the moderation queue. PNG, JPG or GIF up to 2 MB.</p>
+        <form id="avatar-form" class="avatar-form">
+          <label class="sr-only" for="avatar-file">Choose an avatar</label>
+          <input id="avatar-file" name="avatar" type="file" accept="image/*" required>
+          <button class="btn btn-secondary" type="submit">Upload avatar</button>
+        </form>
+        <p class="form-status" id="avatar-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Profile bio</h2><span class="pill">PUT /profile/bio</span></div>
+  <label class="sr-only" for="bio">Profile bio</label>
+  <textarea id="bio" name="bio" rows="4" maxlength="600" placeholder="Tell moderators a little about how you use Northwind Payments.">{{ current_user.bio }}</textarea>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="button" id="bio-save">Save bio</button>
+    <span class="form-status" id="bio-status" aria-live="polite"></span>
+  </div>
+</section>
+{% endblock %}

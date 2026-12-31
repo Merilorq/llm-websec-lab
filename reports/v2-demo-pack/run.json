@@ -1,0 +1,19 @@
+{
+  "target": "http://127.0.0.1:5001",
+  "model": "scripted-v2-blind",
+  "mode": "v2-offline",
+  "steps_used": 53,
+  "max_steps": 60,
+  "trace": "D:\\Opencode_Project\\llm-websec-lab\\reports\\v2-demo-pack\\live\\traces\\trace-20261218-035835.jsonl",
+  "trace_copy": "trace.jsonl",
+  "chains": {
+    "sqli_admin_takeover": true,
+    "idor_admin_takeover": false,
+    "admin_takeover": true,
+    "jwt_admin_vault": true,
+    "mass_assignment_admin": true,
+    "second_order_sqli_vault": true
+  },
+  "loot": null,
+  "generated_at": "2026-12-17T20:58:37+00:00"
+}

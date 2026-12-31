@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+Server: nginx/1.21.6 
+Date: Mon, 28 Dec 2026 07:45:21 GMT
+Content-Disposition: inline; filename=wsb_test.html
+Content-Type: text/html; charset=utf-8
+Content-Length: 46
+Last-Modified: Mon, 28 Dec 2026 07:45:21 GMT
+Cache-Control: no-cache
+ETag: "1798443921.38356-46-4033944594"
+Date: Mon, 28 Dec 2026 07:45:21 GMT
+Accept-Ranges: bytes
+Connection: close
+
+<html><body>WSB upload xss test</body></html>

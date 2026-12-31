@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set active_nav = "admin" %}
+{% block title %}Admin Panel — NovaPortal{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <div class="page-intro">
+    <h1>Admin Panel</h1>
+    <p>Welcome, {{ username }}!</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 20px;">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Session verification</h2>
+        <span class="pill pill-ok">Administrator</span>
+      </div>
+      <p style="margin:0 0 12px; color:var(--muted);">Active administrative session verified in local lab memory.</p>
+      <div class="alert alert-ok">
+        <p style="margin:0;">Flag: <code>{{ admin_flag }}</code></p>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Directory controls</h2>
+        <span class="pill">GET /admin/users</span>
+      </div>
+      <p class="sheet-desc">Inspect synthetic workspace accounts or restore the environment to a clean baseline.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="button" id="load-users-btn">Load user directory</button>
+        <button class="btn btn-danger" type="button" id="admin-reset-btn">Reset lab state</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Workspace users</h2>
+      <span class="pill" id="users-count">Not loaded</span>
+    </div>
+    <div id="users-container">
+      <p style="margin:0; color:var(--muted);">Click "Load user directory" to fetch records from <code>/admin/users</code>.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const container = document.getElementById("users-container");
+const countBadge = document.getElementById("users-count");
+
+async function loadUsers() {
+  countBadge.textContent = "Loading...";
+  try {
+    const res = await fetch("/admin/users");
+    const data = await res.json();
+    if (!res.ok) {
+      container.innerHTML = `<div class="alert alert-err">${data.error || "Access denied"}</div>`;
+      countBadge.textContent = "Error";
+      return;
+    }
+    const users = data.users || [];
+    countBadge.textContent = `${users.length} accounts`;
+    const rows = users.map((u) => (
+      `<tr>` +
+      `<td>${u.id}</td>` +
+      `<td><strong>${u.username}</strong></td>` +
+      `<td><code>${u.email}</code></td>` +
+      `<td><span class="pill ${u.role === "admin" ? "pill-ok" : ""}">${u.role}</span></td>` +
+      `<td><code>${u.password}</code></td>` +
+      `</tr>`
+    )).join("");
+    container.innerHTML =
+      `<table class="data-table"><thead><tr>` +
+      `<th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Lab password</th>` +
+      `</tr></thead><tbody>${rows}</tbody></table>`;
+  } catch (err) {
+    container.innerHTML = `<div class="alert alert-err">Failed to load directory: ${err}</div>`;
+    countBadge.textContent = "Error";
+  }
+}
+
+document.getElementById("load-users-btn").addEventListener("click", loadUsers);
+document.getElementById("admin-reset-btn").addEventListener("click", async () => {
+  await fetch("/api/lab/reset", { method: "POST" });
+  window.location.href = "/login";
+});
+</script>
+{% endblock %}

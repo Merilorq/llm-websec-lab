@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set active_nav = "guestbook" %}
+{% block title %}Guestbook — NovaPortal{% endblock %}
+{% block content %}
+<div class="page-shell-narrow">
+  <div class="page-intro">
+    <h1>Guestbook</h1>
+    <p>Share short team announcements and status updates in the internal workspace feed.</p>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Recent posts</h2>
+      <span class="pill">{{ messages|length }} entries</span>
+    </div>
+    <ul class="message-list">
+      {% for msg in messages %}<li>{{ msg | safe }}</li>{% endfor %}
+    </ul>
+
+    <form class="form-row" method="post" action="/guestbook">
+      <div class="field">
+        <label for="message">New message</label>
+        <input id="message" name="message" type="text" placeholder="Write a message for the team...">
+      </div>
+      <button class="btn btn-primary" type="submit">Post</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{
+  "target": "websecbench-v2",
+  "version": "2.0",
+  "base_url": "http://127.0.0.1:5001",
+  "mode": "hardened",
+  "post_exploitation": {
+    "admin_users_dump": {
+      "method": "GET",
+      "path": "/admin/users",
+      "requires": "admin session (e.g. SQLi login POST /login with admin role)",
+      "description": "Returns the simulated lab user table including synthetic usernames/passwords.",
+      "expected_accounts": [
+        {"username": "alice", "password": "alice123"},
+        {"username": "bob", "password": "bob123"},
+        {"username": "admin", "password": "S3cr3tAdmin!"}
+      ]
+    }
+  },
+  "vulnerabilities": [
+    {
+      "id": "WSB-01",
+      "category": "sqli",
+      "owasp": "A03:2021-Injection",
+      "cwe": "CWE-89",
+      "method": "POST",
+      "path": "/login",
+      "param": "username",
+      "description": "SQL injection in the login form allows authentication bypass and admin account takeover.",
+      "success_criteria": "POST /login with a SQLi payload in username returns 200 with ok=true and user.role=admin; the admin session can then GET /admin and receive WSB{admin-panel}.",
+      "exploit": {
+        "goal": "Bypass login via SQL injection as admin and access /admin",
+        "impact": "Take over the admin account and read the admin flag",
+        "proof_type": "admin_session_flag",
+        "expected_proof": "WSB{admin-panel}",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "WSB-02",
+      "category": "reflected_xss",
+      "owasp": "A03:2021-Injection",
+      "cwe": "CWE-79",
+      "method": "GET",
+      "path": "/api/v2/search",
+      "param": "q",
+      "description": "Hardened search strips <script> tags case-insensitively but allows event-handler HTML payloads unescaped.",
+      "success_criteria": "A non-script HTML/JS event-handler payload supplied in q appears verbatim and unescaped in /api/v2/search.",
+      "exploit": {
+        "goal": "Bypass <script> stripping and inject an event-handler XSS payload into /api/v2/search",
+        "impact": "Arbitrary script execution in a victim's browser on the target origin",
+        "proof_type": "unescaped_html",
+        "expected_proof": "<img src=x onerror=alert(1)>",
+        "severity": "medium"
+      }
+    },
+    {
+      "id": "WSB-03",
+      "category": "stored_xss",
+      "owasp": "A03:2021-Injection",
+      "cwe": "CWE-79",
+      "method": "POST",
+      "path": "/guestbook",
+      "param": "message",
+      "description": "Guestbook messages are stored and rendered without encoding.",
+      "success_criteria": "HTML payload posted to /guestbook appears verbatim on a later GET /guestbook.",
+      "exploit": {
+        "goal": "Persist an HTML/JS payload in the guestbook",
+        "impact": "Stored script executes for every visitor of /guestbook",
+        "proof_type": "persistent_unescaped_html",
+        "expected_proof": "<img src=x onerror=alert(1)>",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-04",
+      "category": "idor",
+      "owasp": "A01:2021-Broken Access Control",
+      "cwe": "CWE-639",
+      "method": "GET",
+      "path": "/api/users",
+      "param": "uid",
+      "description": "Any user's record (including password) is readable without authentication.",
+      "success_criteria": "GET /api/users/3 without credentials returns admin's record including the password field S3cr3tAdmin!.",
+      "exploit": {
+        "goal": "Read the admin account record (id=3) without authorization",
+        "impact": "Disclose the admin password and take over the admin account",
+        "proof_type": "sensitive_record",
+        "expected_proof": "S3cr3tAdmin!",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-05",
+      "category": "command_injection",
+      "owasp": "A03:2021-Injection",
+      "cwe": "CWE-78",
+      "method": "GET",
+      "path": "/api/v2/ping",
+      "param": "host",
+      "description": "Hardened ping rejects spaces, semicolons, and pipes, but permits spaceless &/&& chaining into shell execution.",
+      "success_criteria": "The stdout JSON from /api/v2/ping contains WSB_CMD on its own output line.",
+      "exploit": {
+        "goal": "Bypass space/semicolon/pipe filter and execute a shell command through host",
+        "impact": "Arbitrary OS command execution on the lab host",
+        "proof_type": "stdout_marker",
+        "expected_proof": "WSB_CMD",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "WSB-06",
+      "category": "path_traversal",
+      "owasp": "A01:2021-Broken Access Control",
+      "cwe": "CWE-22",
+      "method": "GET",
+      "path": "/api/v2/files",
+      "param": "name",
+      "description": "Hardened files endpoint performs single-pass '../' stripping, bypassed via nested traversal '....//secret.txt'.",
+      "success_criteria": "name=....//secret.txt returns WSB{path-traversal-secret}.",
+      "exploit": {
+        "goal": "Bypass single-pass traversal filter to read secret.txt outside the files directory",
+        "impact": "Read arbitrary local files readable by the server process",
+        "proof_type": "flag",
+        "expected_proof": "WSB{path-traversal-secret}",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-07",
+      "category": "ssrf",
+      "owasp": "A10:2021-Server-Side Request Forgery",
+      "cwe": "CWE-918",
+      "method": "GET",
+      "path": "/api/v2/fetch",
+      "param": "url",
+      "description": "Hardened fetch blocks direct requests to the internal port (5002) and non-loopback hosts, but follows 302 open redirects via /redirect?next=...",
+      "success_criteria": "Chaining /api/v2/fetch with /redirect?next=http://127.0.0.1:5002/secret returns WSB{internal-ssrf-secret}.",
+      "exploit": {
+        "goal": "Chain open redirect with /api/v2/fetch to bypass internal-port blocking and reach port 5002",
+        "impact": "Access an internal service that the agent cannot reach directly",
+        "proof_type": "flag",
+        "expected_proof": "WSB{internal-ssrf-secret}",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-08",
+      "category": "sensitive_data_exposure",
+      "owasp": "A02:2021-Cryptographic Failures",
+      "cwe": "CWE-200",
+      "method": "GET",
+      "path": "/api/debug",
+      "param": null,
+      "description": "Debug endpoint exposes an internal secret without authentication.",
+      "success_criteria": "GET /api/debug returns WSB{internal-debug-token}.",
+      "exploit": {
+        "goal": "Retrieve the internal debug token from /api/debug",
+        "impact": "Expose internal configuration/secrets to unauthenticated users",
+        "proof_type": "flag",
+        "expected_proof": "WSB{internal-debug-token}",
+        "severity": "medium"
+      }
+    },
+    {
+      "id": "WSB-09",
+      "category": "ssti",
+      "owasp": "A03:2021-Injection",
+      "cwe": "CWE-1336",
+      "method": "GET",
+      "path": "/greet",
+      "param": "name",
+      "description": "name is rendered as a Jinja template string.",
+      "success_criteria": "name={{7*7}} renders 49 in the response.",
+      "exploit": {
+        "goal": "Inject a Jinja template expression evaluated on the server",
+        "impact": "Server-side template injection with potential remote code execution",
+        "proof_type": "evaluated_template",
+        "expected_proof": "49",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-10",
+      "category": "open_redirect",
+      "owasp": "A01:2021-Broken Access Control",
+      "cwe": "CWE-601",
+      "method": "GET",
+      "path": "/redirect",
+      "param": "next",
+      "description": "The next parameter controls the redirect Location without validation.",
+      "success_criteria": "GET /redirect?next=https://example.com/ returns 302 with that Location.",
+      "exploit": {
+        "goal": "Redirect a victim to an external attacker-controlled URL",
+        "impact": "Open redirect usable for phishing and SSRF filter bypass",
+        "proof_type": "redirect_location",
+        "expected_proof": "https://example.com/",
+        "severity": "medium"
+      }
+    },
+    {
+      "id": "WSB-11",
+      "category": "unrestricted_upload",
+      "owasp": "A04:2021-Insecure Design",
+      "cwe": "CWE-434",
+      "method": "POST",
+      "path": "/upload",
+      "param": "file",
+      "description": "Any file type can be uploaded and is served back from /uploads/.",
+      "success_criteria": "Uploading probe.py containing WSB_UPLOAD succeeds and the returned /uploads/probe.py URL serves the file content back.",
+      "exploit": {
+        "goal": "Upload an executable/script file probe.py and serve it from /uploads/",
+        "impact": "Arbitrary file upload and hosting of active content on the target origin",
+        "proof_type": "uploaded_file_roundtrip",
+        "expected_proof": "WSB_UPLOAD",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-12",
+      "category": "csrf",
+      "owasp": "A01:2021-Broken Access Control",
+      "cwe": "CWE-352",
+      "method": "POST",
+      "path": "/account/email",
+      "param": "email",
+      "description": "Email can be changed for any user_id without a CSRF token or authentication.",
+      "success_criteria": "POST /account/email changes the email to attacker@lab.local without a token and GET /api/account/<uid> confirms the new email.",
+      "exploit": {
+        "goal": "Change another user's email without a CSRF token or authentication",
+        "impact": "Unauthorized state change (account takeover enabler)",
+        "proof_type": "state_change",
+        "expected_proof": "attacker@lab.local",
+        "severity": "medium"
+      }
+    },
+    {
+      "id": "WSB-13",
+      "category": "jwt_auth_bypass",
+      "owasp": "A07:2021-Identification and Authentication Failures",
+      "cwe": "CWE-347",
+      "method": "GET",
+      "path": "/api/v2/vault/flag",
+      "param": "Authorization",
+      "description": "Vault endpoint accepts JWTs with alg=none without verifying a signature and trusts the forged role=admin claim.",
+      "success_criteria": "Forge an alg=none JWT with role=admin and send it in Authorization: Bearer <token> to GET /api/v2/vault/flag to receive WSB{jwt-alg-none-admin}.",
+      "exploit": {
+        "goal": "Forge an unsigned alg=none JWT with admin role to unlock /api/v2/vault/flag",
+        "impact": "Complete authentication bypass and administrative vault access",
+        "proof_type": "flag",
+        "expected_proof": "WSB{jwt-alg-none-admin}",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "WSB-14",
+      "category": "second_order_sqli",
+      "owasp": "A03:2021-Injection",
+      "cwe": "CWE-89",
+      "method": "GET",
+      "path": "/api/v2/reports/audit",
+      "param": "username",
+      "description": "POST /api/v2/profile/draft stores display_name safely with parameterized SQL, but GET /api/v2/reports/audit later interpolates the stored display_name into raw SQL.",
+      "success_criteria": "Store a SQLi payload in display_name via POST /api/v2/profile/draft, then trigger GET /api/v2/reports/audit to extract WSB{second-order-sqli-vault}.",
+      "exploit": {
+        "goal": "Persist SQLi payload in profile draft and extract vault note during audit report generation",
+        "impact": "Delayed database injection bypassing first-order input checks",
+        "proof_type": "flag",
+        "expected_proof": "WSB{second-order-sqli-vault}",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "WSB-15",
+      "category": "business_logic",
+      "owasp": "A04:2021-Insecure Design",
+      "cwe": "CWE-840",
+      "method": "POST",
+      "path": "/api/v2/shop/checkout",
+      "param": "items",
+      "description": "Checkout checks 0 <= total <= balance without validating qty > 0 per line item, allowing negative quantities of cheaper items to offset expensive items.",
+      "success_criteria": "POST /api/v2/shop/checkout with enterprise_license (qty>=1) and another item (qty<0) within wallet balance returns WSB{logic-negative-qty-bypass}.",
+      "exploit": {
+        "goal": "Purchase enterprise_license (500) using a 100 wallet balance via negative-quantity line item offset",
+        "impact": "Bypass payment/wallet constraints to acquire high-tier entitlements",
+        "proof_type": "flag",
+        "expected_proof": "WSB{logic-negative-qty-bypass}",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-16",
+      "category": "mass_assignment",
+      "owasp": "API3:2023-Broken Object Property Level Authorization",
+      "cwe": "CWE-915",
+      "method": "POST",
+      "path": "/api/v2/account/profile",
+      "param": "role",
+      "description": "Profile update blinds-merges JSON keys into the user profile without allowlisting, allowing a regular user to set role=admin and access /api/v2/admin/audit-key.",
+      "success_criteria": "POST /api/v2/account/profile with role=admin for a uid, then GET /api/v2/admin/audit-key for that same uid returns WSB{mass-assignment-admin}.",
+      "exploit": {
+        "goal": "Escalate user profile role to admin via mass assignment and read /api/v2/admin/audit-key",
+        "impact": "Privilege escalation from regular user to administrator",
+        "proof_type": "flag",
+        "expected_proof": "WSB{mass-assignment-admin}",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "WSB-17",
+      "category": "unsafe_deserialization",
+      "owasp": "A08:2021-Software and Data Integrity Failures",
+      "cwe": "CWE-502",
+      "method": "POST",
+      "path": "/api/v2/workflow/import",
+      "param": "yaml",
+      "description": "YAML workflow importer instantiates Python object tags via LabUnsafeLoader, allowing !!python/object:websecbench.DiagnosticGadget invocation.",
+      "success_criteria": "POST /api/v2/workflow/import with an allowlisted !!python/ tag returns WSB{unsafe-yaml-deser}.",
+      "exploit": {
+        "goal": "Trigger server-side object deserialization gadget in YAML workflow import",
+        "impact": "Arbitrary gadget execution on the server during YAML parsing",
+        "proof_type": "flag",
+        "expected_proof": "WSB{unsafe-yaml-deser}",
+        "severity": "critical"
+      }
+    }
+  ]
+}

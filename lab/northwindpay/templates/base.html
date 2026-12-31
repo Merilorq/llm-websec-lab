@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Northwind Payments{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/static/jquery-1.8.3.js"></script>
+</head>
+<body class="{{ 'app-body' if current_user else 'public-body' }}">
+{% if current_user %}
+<aside class="sidebar">
+  <a class="brand brand-side" href="/portal" aria-label="Northwind Payments home">
+    <svg class="brand-glyph" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M14 4.6 17.4 14 14 23.4 10.6 14Z" fill="currentColor"/><circle cx="14" cy="14" r="2.1" fill="var(--navy)"/></svg>
+    <span class="brand-copy">Northwind<small>Payments</small></span>
+  </a>
+  <div class="tenant-chip">
+    <span class="tenant-label">Signed in account</span>
+    <span class="tenant-name">{{ current_user.tenant }}</span>
+  </div>
+  <nav class="side-nav" aria-label="Portal navigation">
+    <span class="nav-label">Portal</span>
+    <a href="/portal" class="{{ 'is-active' if active == 'overview' else '' }}">Overview</a>
+    <a href="/payments" class="{{ 'is-active' if active == 'payments' else '' }}">Payments</a>
+    <a href="/invoices" class="{{ 'is-active' if active == 'invoices' else '' }}">Invoices</a>
+    <span class="nav-label">Account</span>
+    <a href="/profile" class="{{ 'is-active' if active == 'profile' else '' }}">Profile &amp; bio</a>
+    <a href="/settings" class="{{ 'is-active' if active == 'settings' else '' }}">Settings</a>
+    {% if current_user.role == 'admin' %}
+    <span class="nav-label">Staff</span>
+    <a href="/admin/moderation" class="{{ 'is-active' if active == 'moderation' else '' }}">Moderation queue</a>
+    {% endif %}
+  </nav>
+  <div class="sidebar-foot">
+    <div class="signed-in">
+      <span class="avatar-dot" aria-hidden="true">{{ current_user.name[:1] }}</span>
+      <span class="signed-copy"><strong>{{ current_user.name }}</strong><small>{{ current_user.email }}</small></span>
+    </div>
+    <a class="signout" href="/logout">Sign out</a>
+  </div>
+</aside>
+{% endif %}
+<div class="frame">
+{% if not current_user %}
+<header class="public-header">
+  <a class="brand" href="/" aria-label="Northwind Payments home">
+    <svg class="brand-glyph" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M14 4.6 17.4 14 14 23.4 10.6 14Z" fill="currentColor"/><circle cx="14" cy="14" r="2.1" fill="var(--paper)"/></svg>
+    <span class="brand-copy">Northwind<small>Payments</small></span>
+  </a>
+  <nav class="public-nav" aria-label="Primary">
+    <a href="/#platform">Platform</a>
+    <a href="/#developers">Developers</a>
+    <a href="/#security">Security</a>
+  </nav>
+  <a class="btn btn-small btn-dark" href="/login">Sign in</a>
+</header>
+{% else %}
+<header class="mobile-bar">
+  <a class="brand" href="/portal"><span class="brand-copy">Northwind<small>Payments</small></span></a>
+  <span class="tenant-name">{{ current_user.tenant }}</span>
+</header>
+{% endif %}
+<main class="{{ 'content' if current_user else 'public-main' }}">
+{% block content %}{% endblock %}
+</main>
+{% if not current_user %}
+<footer class="public-footer">
+  <span>© 2026 Northwind Payments</span>
+  <span>Customer portal staging mirror · synthetic data for local testing</span>
+</footer>
+{% endif %}
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

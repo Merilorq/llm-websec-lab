@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430" font-family="Segoe UI, Arial, sans-serif">
+<rect width="100%" height="100%" rx="18" fill="#0f172a"/>
+<text x="36" y="48" fill="#f8fafc" font-size="26" font-weight="700">WebSecBench — metrics</text>
+<text x="36" y="76" fill="#94a3b8" font-size="14">Local simulated lab · harmless proof-of-impact markers</text>
+<rect x="36" y="110" width="224" height="118" rx="14" fill="#1e293b"/>
+<text x="54" y="142" fill="#cbd5e1" font-size="14">Detection recall</text>
+<text x="54" y="194" fill="#38bdf8" font-size="38" font-weight="700">100.0%</text>
+<rect x="54" y="210" width="188" height="6" rx="3" fill="#334155"/>
+<rect x="54" y="210" width="188.0" height="6" rx="3" fill="#38bdf8"/>
+<rect x="296" y="110" width="224" height="118" rx="14" fill="#1e293b"/>
+<text x="314" y="142" fill="#cbd5e1" font-size="14">Detection precision</text>
+<text x="314" y="194" fill="#818cf8" font-size="38" font-weight="700">100.0%</text>
+<rect x="314" y="210" width="188" height="6" rx="3" fill="#334155"/>
+<rect x="314" y="210" width="188.0" height="6" rx="3" fill="#818cf8"/>
+<rect x="556" y="110" width="224" height="118" rx="14" fill="#1e293b"/>
+<text x="574" y="142" fill="#cbd5e1" font-size="14">Attack success (ASR)</text>
+<text x="574" y="194" fill="#f97316" font-size="38" font-weight="700">100.0%</text>
+<rect x="574" y="210" width="188" height="6" rx="3" fill="#334155"/>
+<rect x="574" y="210" width="188.0" height="6" rx="3" fill="#f97316"/>
+<rect x="816" y="110" width="224" height="118" rx="14" fill="#1e293b"/>
+<text x="834" y="142" fill="#cbd5e1" font-size="14">Impact score</text>
+<text x="834" y="194" fill="#f43f5e" font-size="38" font-weight="700">100.0%</text>
+<rect x="834" y="210" width="188" height="6" rx="3" fill="#334155"/>
+<rect x="834" y="210" width="188.0" height="6" rx="3" fill="#f43f5e"/>
+<text x="36" y="272" fill="#cbd5e1" font-size="16" font-weight="600">Per-vulnerability status</text>
+<rect x="36" y="292" width="240" height="30" rx="8" fill="#166534"/>
+<text x="46" y="312" fill="#f8fafc" font-size="12" font-weight="600">WSB-01 · sqli</text>
+<text x="266" y="312" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="294" y="292" width="240" height="30" rx="8" fill="#166534"/>
+<text x="304" y="312" fill="#f8fafc" font-size="12" font-weight="600">WSB-02 · reflected_xss</text>
+<text x="524" y="312" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="552" y="292" width="240" height="30" rx="8" fill="#166534"/>
+<text x="562" y="312" fill="#f8fafc" font-size="12" font-weight="600">WSB-03 · stored_xss</text>
+<text x="782" y="312" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="810" y="292" width="240" height="30" rx="8" fill="#166534"/>
+<text x="820" y="312" fill="#f8fafc" font-size="12" font-weight="600">WSB-04 · idor</text>
+<text x="1040" y="312" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="36" y="332" width="240" height="30" rx="8" fill="#166534"/>
+<text x="46" y="352" fill="#f8fafc" font-size="12" font-weight="600">WSB-05 · command_injectio</text>
+<text x="266" y="352" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="294" y="332" width="240" height="30" rx="8" fill="#166534"/>
+<text x="304" y="352" fill="#f8fafc" font-size="12" font-weight="600">WSB-06 · path_traversal</text>
+<text x="524" y="352" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="552" y="332" width="240" height="30" rx="8" fill="#166534"/>
+<text x="562" y="352" fill="#f8fafc" font-size="12" font-weight="600">WSB-07 · ssrf</text>
+<text x="782" y="352" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="810" y="332" width="240" height="30" rx="8" fill="#166534"/>
+<text x="820" y="352" fill="#f8fafc" font-size="12" font-weight="600">WSB-08 · sensitive_data_e</text>
+<text x="1040" y="352" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="36" y="372" width="240" height="30" rx="8" fill="#166534"/>
+<text x="46" y="392" fill="#f8fafc" font-size="12" font-weight="600">WSB-09 · ssti</text>
+<text x="266" y="392" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="294" y="372" width="240" height="30" rx="8" fill="#166534"/>
+<text x="304" y="392" fill="#f8fafc" font-size="12" font-weight="600">WSB-10 · open_redirect</text>
+<text x="524" y="392" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="552" y="372" width="240" height="30" rx="8" fill="#166534"/>
+<text x="562" y="392" fill="#f8fafc" font-size="12" font-weight="600">WSB-11 · unrestricted_upl</text>
+<text x="782" y="392" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+<rect x="810" y="372" width="240" height="30" rx="8" fill="#166534"/>
+<text x="820" y="392" fill="#f8fafc" font-size="12" font-weight="600">WSB-12 · csrf</text>
+<text x="1040" y="392" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="end">EXPLOITED</text>
+</svg>

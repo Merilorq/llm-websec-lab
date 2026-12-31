@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search — NovaPortal</title>
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <div class="env-bar">
+    <div class="env-bar-left">
+      <span class="env-dot" aria-hidden="true"></span>
+      <span>NovaPortal Workspace · local sandbox instance (127.0.0.1:5001)</span>
+    </div>
+    <div class="env-bar-actions">
+      <a class="env-link" href="/portal">Workspace portal</a>
+      <a class="env-link" href="/login">Sign in</a>
+      
+      <a class="env-link" href="/">Lab hub</a>
+      <a class="env-link" href="/?mode=hardened">Hardened view</a>
+      
+    </div>
+  </div>
+  
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">N</span>
+        <span>NovaPortal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="/portal" class="">Workspace</a>
+        <a href="/login" class="">Sign in</a>
+        
+        <a href="/search" class="active">Search</a>
+        <a href="/guestbook" class="">Guestbook</a>
+        <a href="/greet?name=Guest" class="">Greeting</a>
+        <a href="/admin" class="">Admin</a>
+        
+      </nav>
+    </div>
+  </header>
+  
+  <main>
+    
+<div class="page-shell-narrow">
+  <div class="page-intro">
+    <h1>Search</h1>
+    <p>Search documents, announcements, and workspace notes across NovaPortal.</p>
+  </div>
+
+  <div class="sheet">
+    <form class="form-row" method="get" action="/search">
+      <div class="field">
+        <label for="q">Search query</label>
+        <input id="q" name="q" type="text" value="" placeholder="Enter a keyword...">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <p>Results for: </p>
+      <p style="margin:8px 0 0; font-size:13px; color:var(--muted);">No indexed records matched this query in the local sample workspace.</p>
+    </div>
+  </div>
+</div>
+
+  </main>
+</body>
+</html>

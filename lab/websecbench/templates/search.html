@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set active_nav = "search" %}
+{% block title %}Search — NovaPortal{% endblock %}
+{% block content %}
+<div class="page-shell-narrow">
+  <div class="page-intro">
+    <h1>Search</h1>
+    <p>Search documents, announcements, and workspace notes across NovaPortal.</p>
+  </div>
+
+  <div class="sheet">
+    <form class="form-row" method="get" action="/search">
+      <div class="field">
+        <label for="q">Search query</label>
+        <input id="q" name="q" type="text" value="{{ q }}" placeholder="Enter a keyword...">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <p>Results for: {{ q | safe }}</p>
+      <p style="margin:8px 0 0; font-size:13px; color:var(--muted);">No indexed records matched this query in the local sample workspace.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
