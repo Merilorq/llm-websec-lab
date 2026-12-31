@@ -13,12 +13,19 @@ reports/latest-report.md
 reports/demo-pack/live/
 reports/live-session/
 
-# Heavy media & raw capture workspaces (kept locally, excluded from GitHub)
+# Local backup/temp files
+demo/hosts.backup.*
+demo/run.txt
+
+# Heavy media
 *.mp4
 *.webm
-deliverables/decepticon_shots/
-deliverables/remake/
-deliverables/ppt_workspace/
+
+# Deliverables: only track final report files starting with "Nhóm 01" (excluding video)
+deliverables/*
+!deliverables/Nhóm 01*
+deliverables/*.mp4
+deliverables/*.webm
 
 # Decepticon internal session scratch logs
 decepticon-workspace/**/.scratch/

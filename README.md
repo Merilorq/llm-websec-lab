@@ -103,7 +103,7 @@ decepticon-demo/        Giao diện web demo hai pha Plan và Red trực quan h�
 decepticon-workspace/   Dữ liệu chiến dịch thực nghiệm Decepticon Desktop + DeepSeek Flash 1214 (plan/, recon/, findings/FIND-001..014.md, report/, events.jsonl)
 demo/                   scenario_v2_e2e.py (E2E 17/17 · 52/52đ), timeline.json, script.md, run_demo.py, replay.html, make_video.py, slides.html,
                         live.py, live_prompt.md, repo-notes.md
-deliverables/           Báo cáo Word hoàn chỉnh (Nhóm 01_TH.docx), slide thuyết trình (WebSecBench_BaoCao_ThuyetTrinh.pptx) và kịch bản dựng tài nguyên
+deliverables/           Báo cáo Word hoàn chỉnh (Nhóm 01_TH.docx)
 .opencode/skills/       websecbench-live/SKILL.md (skill live attack do chat agent điều khiển)
 tests/                  automated pytest suite (scope guard, WebSecBench, verifier, metrics, demo-pack, live kit, scenario_v2_e2e)
 reports/                decepticon-v2-live/ (kết quả và ảnh chụp thực nghiệm Decepticon), v2-demo-pack/, demo-pack/, live-pack/
