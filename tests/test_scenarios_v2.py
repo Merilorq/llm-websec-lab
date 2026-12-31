@@ -2,7 +2,7 @@
 - demo/scenario_v2_e2e.py end-to-end offline execution (17/17, 52/52 pts, chains, rejected claims)
 - demo/run_demo.py v2 trace replay with ground-truth-v2.json
 - demo/live.py --profile v2 headers/json cmd_req & claim flow
-- R1 verbatim project title across demo/, skill, README.md, and PLAN.md
+- R1 verbatim project title across demo/, skill, and README.md
 """
 from __future__ import annotations
 
@@ -222,7 +222,6 @@ def test_live_kit_v2_headers_json_and_claims(tmp_path, monkeypatch, capsys):
         "demo/live_prompt.md",
         ".opencode/skills/websecbench-live/SKILL.md",
         "README.md",
-        "PLAN.md",
     ],
 )
 def test_r1_verbatim_project_title_present(rel_path):

@@ -1,4 +1,4 @@
-# Optional dependencies for the demo video pipeline (Gói 2).
+# Optional dependencies for the demo replay and video pipeline.
 # Install: pip install -r requirements-demo.txt && python -m playwright install chromium
 playwright>=1.50
 imageio-ffmpeg>=0.5

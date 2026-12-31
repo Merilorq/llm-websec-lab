@@ -5,6 +5,12 @@ __pycache__/
 .pytest_cache/
 *.tmp
 
+# Internal planning & draft notes (kept locally, excluded from GitHub)
+PLAN.md
+demo/repo-notes.md
+demo/hosts.backup.*
+demo/run.txt
+
 # Runtime / generated lab artifacts
 lab/websecbench/uploads/
 reports/traces/
@@ -12,10 +18,6 @@ reports/latest-findings.json
 reports/latest-report.md
 reports/demo-pack/live/
 reports/live-session/
-
-# Local backup/temp files
-demo/hosts.backup.*
-demo/run.txt
 
 # Heavy media
 *.mp4
